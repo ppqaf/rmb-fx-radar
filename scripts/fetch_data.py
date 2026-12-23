@@ -276,6 +276,22 @@ def fetch_cnh_hibor() -> dict[str, Any]:
                 if rdate > latest_date:
                     latest_date = rdate
         if tenors:
+            m3_series = []
+            try:
+                hist_url = (
+                    "https://datacenter-web.eastmoney.com/api/data/v1/get"
+                    "?reportName=RPT_IMP_INTRESTRATEN&columns=ALL"
+                    "&filter=(MARKET_CODE%3D%22005%22)(CURRENCY_CODE%3D%22CNH%22)(INDICATOR_ID%3D%22203%22)"
+                    "&sortColumns=REPORT_DATE&sortTypes=-1&pageSize=25"
+                )
+                hdata = http_get_json(hist_url, timeout=8)
+                for r in reversed(hdata.get("result", {}).get("data", []) or []):
+                    rd = str(r.get("REPORT_DATE", ""))[:10]
+                    rv = safe_float(r.get("IR_RATE"))
+                    if rd and rv is not None:
+                        m3_series.append({"date": rd, "value": round(rv, 4)})
+            except Exception:
+                pass
             out.update({
                 "ok": True,
                 "date": latest_date,
@@ -286,6 +302,7 @@ def fetch_cnh_hibor() -> dict[str, Any]:
                 "m3_chg_bp": tenors.get("3M", {}).get("chg_bp", 0.0),
                 "y1": tenors.get("1Y", {}).get("rate"),
                 "tenors": tenors,
+                "m3_series": m3_series,
             })
     except Exception as e:
         out["error"] = str(e)
@@ -1211,6 +1228,94 @@ def main() -> None:
     cny_hist = y_cny.get("series", [])[-60:]
     cnh_hist = y_cnh.get("series", [])[-60:]
     dxy_hist = y_dxy.get("series", [])[-60:]
+    jpy_hist = y_jpy.get("series", [])[-60:]
+    yield_hist = em_yields.get("series", [])
+    hibor_m3_hist = cnh_hibor.get("m3_series", [])
+    bis_hist = bis_neer.get("series", [])
+
+    def lookup_on_or_before(series_list: list[dict], target_date: str, val_key: str, fallback: float) -> float:
+        best = None
+        for row in series_list:
+            d_str = row.get("date", "")
+            if d_str <= target_date and row.get(val_key) is not None:
+                best = float(row[val_key])
+        return best if best is not None else fallback
+
+    # Calibrate BIS daily broad NEER to official CFETS scale for intra-week daily variation
+    latest_bis = bis_hist[-1]["value"] if bis_hist else None
+    cfets_bis_scale = (cfets_val / latest_bis) if (latest_bis and latest_bis > 0) else 1.0
+
+    # Use last 14 trading days from DXY/CNY union (guaranteed real trading calendar dates)
+    trading_dates = sorted({x["date"] for x in dxy_hist[-20:]} | {x["date"] for x in cny_hist[-20:]})[-14:]
+    daily_14d: list[dict[str, Any]] = []
+    for idx, td in enumerate(trading_dates):
+        is_last = (idx == len(trading_dates) - 1)
+        if is_last:
+            daily_14d.append({
+                "date": td,
+                "rert": thermo["rert"],
+                "pit": thermo["pit"],
+                "t1": thermo["dimensions"]["T1"],
+                "t2": thermo["dimensions"]["T2"],
+                "scissor": thermo["scissor"],
+                "usdcny": round(usd_cny_spot, 4),
+                "dxy": round(dxy_val, 2),
+                "spread10y": round(spread10y, 2),
+            })
+            continue
+        day_dxy = lookup_on_or_before(dxy_hist, td, "value", dxy_val)
+        day_jpy = lookup_on_or_before(jpy_hist, td, "value", usdjpy_val)
+        day_cny = lookup_on_or_before(cny_hist, td, "value", usd_cny_spot)
+        day_sp = lookup_on_or_before(yield_hist, td, "spread10y", spread10y)
+        day_h3 = lookup_on_or_before(hibor_m3_hist, td, "value", hibor_3m)
+        day_bis = lookup_on_or_before(bis_hist, td, "value", latest_bis or cfets_val)
+        day_cfets = round(day_bis * cfets_bis_scale, 2) if latest_bis else cfets_val
+
+        day_inp = dict(model_inputs)
+        day_inp["dxy"] = round(day_dxy, 3)
+        day_inp["usdjpy"] = round(day_jpy, 3)
+        day_inp["spread10y"] = round(day_sp, 3)
+        day_inp["hibor_3m"] = round(day_h3, 3)
+        day_inp["cfets"] = day_cfets
+        day_res = compute_thermometer(day_inp)
+        daily_14d.append({
+            "date": td,
+            "rert": day_res["rert"],
+            "pit": day_res["pit"],
+            "t1": day_res["dimensions"]["T1"],
+            "t2": day_res["dimensions"]["T2"],
+            "scissor": day_res["scissor"],
+            "usdcny": round(day_cny, 4),
+            "dxy": round(day_dxy, 2),
+            "spread10y": round(day_sp, 2),
+        })
+
+    # Compute 1-Week (5 trading days ago), 2-Week (10 trading days ago), MoM (vs 2026-11), YoY (vs 2025-12)
+    def make_delta(label: str, base_date: str, base_rert: float, base_pit: float, base_usdcny: float) -> dict[str, Any]:
+        return {
+            "label": label,
+            "base_date": base_date,
+            "base_rert": round(base_rert, 1),
+            "delta_rert": round(thermo["rert"] - base_rert, 1),
+            "base_pit": round(base_pit, 1),
+            "delta_pit": round(thermo["pit"] - base_pit, 1),
+            "base_usdcny": round(base_usdcny, 4),
+            "delta_usdcny_pips": int(round((usd_cny_spot - base_usdcny) * 10000)),
+            "rmb_chg_pct": round((base_usdcny - usd_cny_spot) / base_usdcny * 100.0, 2) if base_usdcny > 0 else 0.0,
+        }
+
+    w1_ref = daily_14d[-6] if len(daily_14d) >= 6 else daily_14d[0]
+    w2_ref = daily_14d[-11] if len(daily_14d) >= 11 else daily_14d[0]
+    mom_anchor = next((x for x in backtest_14 if x["date"] == "2026-11"), backtest_14[-2])
+    yoy_anchor = next((x for x in backtest_14 if x["date"] == "2025-12"), backtest_14[0])
+
+    thermometer_trends = {
+        "daily_14d": daily_14d,
+        "w1": make_delta("近1周 (5交易日)", w1_ref["date"], w1_ref["rert"], w1_ref["pit"], w1_ref["usdcny"]),
+        "w2": make_delta("近2周 (10交易日)", w2_ref["date"], w2_ref["rert"], w2_ref["pit"], w2_ref["usdcny"]),
+        "mom": make_delta("环比 (较2026-11)", mom_anchor["date"], mom_anchor["rert"], mom_anchor["pit"], mom_anchor["usdcny"]),
+        "yoy": make_delta("同比 (较2025-12)", yoy_anchor["date"], yoy_anchor["rert"], yoy_anchor["pit"], yoy_anchor["usdcny"]),
+    }
 
     dashboard = {
         "meta": {
@@ -1272,6 +1377,7 @@ def main() -> None:
         "official_anchors": official_anchors,
         "model_inputs": model_inputs,
         "thermometer": thermo,
+        "thermometer_trends": thermometer_trends,
         "alerts": alerts,
         "backtest_14": backtest_14,
         "fx_rrr_history": fx_rrr_history,

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-23 06:11 UTC",
+  "updated_utc": "2026-12-23 07:28 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -180,6 +180,19 @@
       "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
+      "title": "央行近五年来首次上调外汇存款准备金率 - 潮州日报",
+      "source": "潮州日报",
+      "category": "media_zh",
+      "published": "2026-12-19 03:08 UTC",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5zNzI0OUU0RlpZVUVERTIxaXFoTVVCN29idldLdDJsNXkzbTRkMFhZM0pBa19ZeTZZQ1dYeE5VUXpmWmhmVHEzdWpwMURtZFAwbTA5dUxTNGV5RVhEYng2TFM2aUQ4MnBXQWlrS0hBdUI?oc=5",
+      "score": -0.5,
+      "polarity": "bearish_rmb",
+      "polarity_cn": "偏空/抑制升值",
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
+    },
+    {
       "title": "人民币汇率中间价报6.7060，升值23个基点 - 中华网财经",
       "source": "中华网财经",
       "category": "media_zh",
@@ -206,24 +219,11 @@
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
-      "title": "央行近五年来首次上调外汇存款准备金率 - 潮州日报",
-      "source": "潮州日报",
+      "title": "两天3家启动申请！券商竞逐结售汇业务资格 - 证券之星",
+      "source": "证券之星",
       "category": "media_zh",
-      "published": "2026-12-19 03:08 UTC",
-      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5zNzI0OUU0RlpZVUVERTIxaXFoTVVCN29idldLdDJsNXkzbTRkMFhZM0pBa19ZeTZZQ1dYeE5VUXpmWmhmVHEzdWpwMURtZFAwbTA5dUxTNGV5RVhEYng2TFM2aUQ4MnBXQWlrS0hBdUI?oc=5",
-      "score": -0.5,
-      "polarity": "bearish_rmb",
-      "polarity_cn": "偏空/抑制升值",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
-    },
-    {
-      "title": "完善跨境业务版图，广发、国信等券商申请结售汇试点资格 - 搜狐网",
-      "source": "搜狐网",
-      "category": "media_zh",
-      "published": "2026-12-22 10:42 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOWXdJNnZXS19kSUJBZDNRaHBqcEdrNWdzemNwTlBWVlJwakRFdXlDcjVxV2J4b0VkQVAwOGluNWRHeXN0a0lyVGhPQnppcDlVbXQ3X0JSM1ctcmFDU1NWSGhlVjFqUDIwNzJ2N0FjRWtfT0szYzdEYThWZkY5QnBHM1RqYWZEWWVs?oc=5",
+      "published": "2026-12-19 09:11 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YdkdUQktkczNFS0RHWnpTenZ1WW5BaWFkVHR2cWVYSGVDR0F4TEhVbXpTb3hNRmZFQnVwS1M5QWNPcTBXWEI4LVRzUGJiQkJuQUd3eGUzNjl1M2czU2sxNQ?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
@@ -232,11 +232,11 @@
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
-      "title": "两天3家启动申请！券商竞逐结售汇业务资格 - 证券之星",
-      "source": "证券之星",
+      "title": "完善跨境业务版图，广发、国信等券商申请结售汇试点资格 - 搜狐网",
+      "source": "搜狐网",
       "category": "media_zh",
-      "published": "2026-12-19 09:11 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YdkdUQktkczNFS0RHWnpTenZ1WW5BaWFkVHR2cWVYSGVDR0F4TEhVbXpTb3hNRmZFQnVwS1M5QWNPcTBXWEI4LVRzUGJiQkJuQUd3eGUzNjl1M2czU2sxNQ?oc=5",
+      "published": "2026-12-22 10:42 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOWXdJNnZXS19kSUJBZDNRaHBqcEdrNWdzemNwTlBWVlJwakRFdXlDcjVxV2J4b0VkQVAwOGluNWRHeXN0a0lyVGhPQnppcDlVbXQ3X0JSM1ctcmFDU1NWSGhlVjFqUDIwNzJ2N0FjRWtfT0szYzdEYThWZkY5QnBHM1RqYWZEWWVs?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
@@ -427,17 +427,17 @@
       "dissection": "外生利差与强美元渠道：通过美债收益率与美元指数（DXY）施压 T1 外部维度，影响中美10Y利差与1Y掉期点贴水深度。"
     },
     {
-      "title": "Result of the tenders of the People's Bank of China RMB Bills held on 23 December 2026",
+      "title": "HKMA welcomes official linkage between Shenzhen-Hong Kong and Guangdong-Macao Cross-boundary Data Validation Platforms",
       "source": "香港金管局 HKMA 官方新闻稿",
       "category": "official",
       "published": "2026-12-22 16:00 UTC",
-      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261223-3/",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261223-4/",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     }
   ]
 }

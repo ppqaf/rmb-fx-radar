@@ -584,8 +584,75 @@ window.FXEngine = (function () {
     };
   }
 
+  // Plain-Chinese Thermometer Interpreter (answers "what does 56.9°C mean?" & "does falling temp mean depreciation?")
+  const FIVE_ZONES = [
+    { code: 'extreme_cold', range: '0–25°', name: '极寒贬压', desc: '贬值恐慌·央行托底反弹窗', color: '#e85560' },
+    { code: 'cool',         range: '25–42°', name: '偏冷走弱', desc: '强美元占优·温和贬值通道', color: '#5ba4e5' },
+    { code: 'balanced',     range: '42–58°', name: '常温均衡', desc: '50°中轴·多空高位拉锯',   color: '#26c485' },
+    { code: 'warm',         range: '58–75°', name: '偏暖走强', desc: '结汇托举·温和升值趋势',   color: '#d9a84e' },
+    { code: 'overheat',     range: '75–100°', name: '过热刹车', desc: '单边急升·防央行踩刹车',  color: '#f09436' },
+  ];
+
+  function explainThermometer(thermo) {
+    const r = thermo.rert;
+    const t1 = thermo.dimensions.T1;
+    const t2 = thermo.dimensions.T2;
+    const pit = thermo.pit;
+
+    let headline = '';
+    let meaning = '';
+    if (r < 25 || pit <= -55) {
+      headline = `当前 ${r.toFixed(1)}℃（极寒贬压区）：人民币承压显著，但已逼近政策托底红线`;
+      meaning = `温度远低于 50℃ 多空分水岭，说明外部强美元或资金外流压力沉重；但正因为已触发极寒/PIT底线，央行随时动用离岸央票、降外汇存准或强中间价稳盘，此时不宜盲目追空或高价换美元。`;
+    } else if (r < 42) {
+      headline = `当前 ${r.toFixed(1)}℃（偏冷走弱区）：人民币处于温和贬值承压通道`;
+      meaning = `温度已明显低于 50℃ 分水岭，意味着强美元与中美负利差压过了国内结汇力量，人民币短期呈现偏弱/贬值倾向；出口企业可趁汇价回升分批锁定高价结汇。`;
+    } else if (r <= 58) {
+      const side = r >= 50
+        ? `略高于 50℃ 中轴（偏强一侧，逼近 58℃ 偏暖线）`
+        : `略低于 50℃ 中轴（微偏承压一侧）`;
+      headline = `当前 ${r.toFixed(1)}℃ 怎么看？不是“毫无方向”，而是【${r >= 50 ? '温和偏强 · 高位拉锯' : '温和偏弱 · 双向震荡'}】`;
+      meaning = `温度计以 <strong>50℃ 为多空分水岭</strong>：数值越高=升值动能越强，越低=贬值压力越大。目前 ${r.toFixed(1)}℃ 处于${side}，底盘受 <strong>${t2.toFixed(1)}℃ 强劲结汇顺差</strong> 支撑仍偏强；之所以没冲上 70℃+ 狂飙，是被外部 <strong>${t1.toFixed(1)}℃ 极寒利差</strong> 与 11 月央行上调外汇存准率（4%→6%）踩刹车共同压住。`;
+    } else if (r <= 75 && pit < 55) {
+      headline = `当前 ${r.toFixed(1)}℃（偏暖走强区）：人民币处于温和升值趋势通道`;
+      meaning = `温度显著站上 50℃ 中轴并进入偏暖带，表明出口结汇与基本面动能主导盘面、人民币偏强升值；重点观察上方 PIT 政策张力是否逼近 +55 减速带。`;
+    } else {
+      headline = `当前 ${r.toFixed(1)}℃（过热踩刹车区）：升值过快，防央行逆周期降温`;
+      meaning = `温度冲入过热区间或 PIT ≥ +55，表明单边升值预期过热；央行高概率通过上调外汇存准率、下调跨境融资参数或偏弱中间价给升值斜率踩刹车，切忌恐慌踩踏结汇。`;
+    }
+
+    const slideRule =
+      '<strong>温度持续下滑 = 贬值趋势吗？是的！</strong>若后续温度从 57℃ 附近<strong>持续下滑并跌破 50℃ → 42℃</strong>，明确暗示内部结汇托不住强美元、人民币转入贬值通道（但跌破 25℃ 反而防政策托底反弹）；反之若<strong>持续升温突破 58℃ → 75℃</strong>，则代表人民币重拾升值动能。';
+
+    return { headline, meaning, slideRule, zones: FIVE_ZONES };
+  }
+
+  function diagnoseTrends(trends, thermo) {
+    if (!trends || !trends.w1 || !trends.w2) return '';
+    const d1 = trends.w1.delta_rert;
+    const d2 = trends.w2.delta_rert;
+    const dm = trends.mom.delta_rert;
+    const dy = trends.yoy.delta_rert;
+    const rmbYoy = trends.yoy.rmb_chg_pct;
+
+    let shortTerm = '';
+    if (d2 <= -2.0) {
+      shortTerm = `近两周温度连续回落 ${Math.abs(d2).toFixed(1)}℃，降温斜率偏陡，需警惕汇价试探 50℃ 多空分界线`;
+    } else if (d2 >= 2.0) {
+      shortTerm = `近两周温度回升 +${d2.toFixed(1)}℃，升值动能重新聚集，留意 PIT 是否再逼近 +55 刹车线`;
+    } else {
+      shortTerm = `近1周（${d1 >= 0 ? '+' : ''}${d1.toFixed(1)}℃）与近2周（${d2 >= 0 ? '+' : ''}${d2.toFixed(1)}℃）温度高位微幅降温后企稳，属“美联储12月加息冲击下的韧性横盘”，尚未跌破 50℃ 转入贬值通道`;
+    }
+
+    const momWord = dm >= 0 ? `升温 +${dm.toFixed(1)}℃` : `降温 ${Math.abs(dm).toFixed(1)}℃`;
+    const macroPart = `环比上月${momWord}（且 PIT 变化 ${trends.mom.delta_pit >= 0 ? '+' : ''}${trends.mom.delta_pit.toFixed(1)} 点）印证 11 月外汇存准率上调已有效释压；同比去年底温度低 ${Math.abs(dy).toFixed(1)}℃ 是因美债重破 5% 拖累外部 T1，而同期人民币兑美元实际已累计升值 ${rmbYoy >= 0 ? '+' : ''}${rmbYoy.toFixed(2)}%。`;
+    return `${shortTerm}。${macroPart}`;
+  }
+
   return {
     computeThermometer,
+    explainThermometer,
+    diagnoseTrends,
     getCanalNodes,
     RESERVE_STRESS_TIERS,
     DOC_AUDIT_ITEMS,

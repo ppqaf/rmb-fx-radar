@@ -108,7 +108,38 @@
           </div>
         </div>
 
+        <!-- Plain-Chinese Readout Guide & 5-Zone Ruler -->
+        <div class="thermo-guide-box" id="thermo-guide-box"></div>
+
         <p class="regime-explain" id="regime-explain"></p>
+      </article>
+
+      <!-- Recent Thermometer Trend Tracking: 1W / 2W / MoM / YoY -->
+      <article class="surface-card" id="thermo-trend-card">
+        <div class="card-head">
+          <div>
+            <span class="kicker">THERMOMETER MOMENTUM · 1W / 2W / MOM / YOY</span>
+            <h2 class="card-title">近期温度变化追踪（周度 · 环比 · 同比）</h2>
+          </div>
+          <span class="meta-chip" id="trend-direction-chip">--</span>
+        </div>
+
+        <div class="trend-kpi-grid" id="trend-kpi-grid"></div>
+
+        <div class="segmented-control compact-seg" id="trend-window-switch">
+          <button class="seg-btn" data-window="7d" type="button">近1周走势 (5交易日)</button>
+          <button class="seg-btn active" data-window="14d" type="button">近2周走势 (14交易日)</button>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="canvas-thermo-recent" width="640" height="220"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span><i class="dot" style="background:#d9a84e"></i>RERT 温度计 (左轴 ℃ · 越低越偏贬值)</span>
+          <span><i class="dot" style="background:#26c485"></i>在岸 USD/CNY (右轴 · 越高代表人民币贬值)</span>
+        </div>
+
+        <div class="trend-verdict-box" id="trend-verdict-box"></div>
       </article>
 
       <!-- 5 Hard Automated Alert Rules -->

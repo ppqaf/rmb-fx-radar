@@ -31,18 +31,17 @@ window.FXCharts = (function () {
     return ctx;
   }
 
-  // 1. RERT Semi-Circular Thermometer Gauge (0 - 100°C)
+  // 1. RERT Semi-Circular Thermometer Gauge (0 - 100°C) — zero overlap with center readout
   function drawRertGauge(canvas, rertValue, zoneColor) {
     if (!canvas) return;
-    const W = 320, H = 196;
+    const W = 320, H = 204;
     const ctx = prepCanvas(canvas, W, H);
     const c = themeColors();
 
     const cx = W / 2;
-    const cy = H - 28;
-    const r = 114;
+    const cy = H - 36;
+    const r = 108;
     const startA = Math.PI;
-    const endA = 2 * Math.PI;
 
     // 5 colored thermal segments: 0-25 (red), 25-42 (ice), 42-58 (jade), 58-75 (gold), 75-100 (amber)
     const segs = [
@@ -58,10 +57,10 @@ window.FXCharts = (function () {
       const a0 = startA + (s / 100) * Math.PI;
       const a1 = startA + (e / 100) * Math.PI;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, a0 + 0.014, a1 - 0.014);
+      ctx.arc(cx, cy, r, a0 + 0.015, a1 - 0.015);
       ctx.strokeStyle = col;
       ctx.globalAlpha = 0.24;
-      ctx.lineWidth = 18;
+      ctx.lineWidth = 17;
       ctx.stroke();
     });
 
@@ -72,9 +71,20 @@ window.FXCharts = (function () {
     ctx.beginPath();
     ctx.arc(cx, cy, r, startA, valAngle);
     ctx.strokeStyle = zoneColor || c.jade;
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 17;
     ctx.lineCap = 'round';
     ctx.stroke();
+
+    // Subtle 50° neutral divider tick on the arc
+    const midA = startA + 0.5 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(midA) * (r - 12), cy + Math.sin(midA) * (r - 12));
+    ctx.lineTo(cx + Math.cos(midA) * (r + 12), cy + Math.sin(midA) * (r + 12));
+    ctx.strokeStyle = c.muted;
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([2, 2]);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
     // Scale tick labels
     ctx.fillStyle = c.muted;
@@ -84,34 +94,55 @@ window.FXCharts = (function () {
       const a = startA + (t / 100) * Math.PI;
       const tx = cx + Math.cos(a) * (r + 22);
       const ty = cy + Math.sin(a) * (r + 22) + 3;
-      ctx.fillText(`${t}°`, tx, ty);
+      ctx.fillText(t === 50 ? '50°平衡' : `${t}°`, tx, ty);
     });
 
-    // Needle pointer
-    const nx = cx + Math.cos(valAngle) * (r - 22);
-    const ny = cy + Math.sin(valAngle) * (r - 22);
+    // Outer directional indicator orb + short pointer tick on the arc (never crosses center text!)
+    const px = cx + Math.cos(valAngle) * r;
+    const py = cy + Math.sin(valAngle) * r;
+    const tipX = cx + Math.cos(valAngle) * (r - 15);
+    const tipY = cy + Math.sin(valAngle) * (r - 15);
+
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(nx, ny);
+    ctx.moveTo(px, py);
+    ctx.lineTo(tipX, tipY);
     ctx.strokeStyle = c.text;
     ctx.lineWidth = 2.6;
     ctx.lineCap = 'round';
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = zoneColor || c.gold;
+    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fillStyle = c.bg;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = zoneColor || c.jade;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = c.text;
     ctx.fill();
 
-    // Center Temperature Readout
+    // Spotless Center Temperature Readout
     ctx.fillStyle = c.text;
-    ctx.font = '700 38px "SF Mono", ui-monospace, monospace';
+    ctx.font = '700 40px "SF Mono", ui-monospace, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`${rertValue.toFixed(1)}℃`, cx, cy - 34);
+    ctx.fillText(`${rertValue.toFixed(1)}℃`, cx, cy - 26);
 
     ctx.fillStyle = c.muted;
     ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('RERT 人民币汇率综合温度计', cx, cy - 14);
+    ctx.fillText('RERT 人民币汇率综合温度计', cx, cy - 6);
+
+    // Intuitive directional hints under arc ends
+    ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = c.crimson;
+    ctx.fillText('← 降温走弱 (贬值压力)', 18, H - 10);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = c.amber;
+    ctx.fillText('升温走强 (升值过热) →', W - 18, H - 10);
   }
 
   // 2. PIT Bidirectional Policy Intervention Tension Bar (-100 to +100)
@@ -376,10 +407,144 @@ window.FXCharts = (function () {
     ctx.closePath();
   }
 
+  // 5. Recent 1-Week / 2-Week Daily RERT Temperature vs USD/CNY Dual-Axis Chart
+  function drawRecentThermoChart(canvas, rows) {
+    if (!canvas || !rows || rows.length < 2) return;
+    const W = 640, H = 220;
+    const ctx = prepCanvas(canvas, W, H);
+    const c = themeColors();
+
+    const pad = { l: 42, r: 48, t: 22, b: 34 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    const rerts = rows.map((r) => r.rert);
+    const fxVals = rows.map((r) => r.usdcny);
+
+    const minR = Math.floor(Math.min(...rerts, 50) - 2.5);
+    const maxR = Math.ceil(Math.max(...rerts, 58) + 2.5);
+    const spanR = Math.max(4, maxR - minR);
+
+    const minF = Math.min(...fxVals) - 0.012;
+    const maxF = Math.max(...fxVals) + 0.012;
+    const spanF = Math.max(0.02, maxF - minF);
+
+    const xAt = (i) => pad.l + (i / (rows.length - 1)) * pw;
+    const yR = (v) => pad.t + ((maxR - v) / spanR) * ph;
+    // Invert FX right axis subtly? Better: keep standard USD/CNY numbers ascending upward with clear label
+    const yF = (v) => pad.t + ((maxF - v) / spanF) * ph;
+
+    // Horizontal gridlines (4 ticks)
+    ctx.strokeStyle = c.border;
+    ctx.lineWidth = 1;
+    for (let t = 0; t <= 3; t++) {
+      const rv = minR + (spanR * t) / 3;
+      const y = yR(rv);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(W - pad.r, y);
+      ctx.stroke();
+
+      ctx.fillStyle = c.gold;
+      ctx.font = '600 10px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${rv.toFixed(0)}°`, pad.l - 6, y + 3);
+
+      const fv = minF + (spanF * t) / 3;
+      ctx.fillStyle = c.jade;
+      ctx.textAlign = 'left';
+      ctx.fillText(fv.toFixed(3), W - pad.r + 6, y + 3);
+    }
+
+    // 50°C neutral dashed line if inside chart range
+    if (50 >= minR && 50 <= maxR) {
+      const y50 = yR(50);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = c.muted;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y50);
+      ctx.lineTo(W - pad.r, y50);
+      ctx.stroke();
+      ctx.fillStyle = c.muted;
+      ctx.font = '600 9.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('50° 多空分界线', pad.l + pw * 0.5, y50 + 12);
+      ctx.restore();
+    }
+
+    // Subtle area fill under RERT curve
+    ctx.beginPath();
+    rows.forEach((r, i) => {
+      const x = xAt(i), y = yR(r.rert);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(xAt(rows.length - 1), pad.t + ph);
+    ctx.lineTo(xAt(0), pad.t + ph);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+    grad.addColorStop(0, 'rgba(217, 168, 78, 0.22)');
+    grad.addColorStop(1, 'rgba(217, 168, 78, 0.01)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // USD/CNY dashed line (jade)
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    rows.forEach((r, i) => {
+      const x = xAt(i), y = yF(r.usdcny);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = c.jade;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+    ctx.restore();
+
+    // RERT solid line (gold)
+    ctx.beginPath();
+    rows.forEach((r, i) => {
+      const x = xAt(i), y = yR(r.rert);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = c.gold;
+    ctx.lineWidth = 2.8;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Dots, start/end value labels & X-axis dates
+    rows.forEach((r, i) => {
+      const x = xAt(i), y = yR(r.rert);
+      ctx.beginPath();
+      ctx.arc(x, y, i === rows.length - 1 ? 4.5 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = c.gold;
+      ctx.fill();
+
+      if (i === 0 || i === rows.length - 1) {
+        ctx.fillStyle = c.text;
+        ctx.font = '700 10.5px monospace';
+        ctx.textAlign = i === 0 ? 'left' : 'right';
+        ctx.fillText(`${r.rert.toFixed(1)}℃`, x + (i === 0 ? 4 : -4), Math.max(13, y - 12));
+      }
+
+      const step = rows.length <= 7 ? 1 : 3;
+      if (i === 0 || i === rows.length - 1 || i % step === 0) {
+        ctx.fillStyle = c.muted;
+        ctx.font = '600 9.5px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.date.slice(5), x, H - 11);
+      }
+    });
+  }
+
   return {
     drawRertGauge,
     drawPitBar,
     drawBacktestChart,
     drawRrrHistoryChart,
+    drawRecentThermoChart,
   };
 })();

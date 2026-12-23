@@ -17,6 +17,7 @@
     activeChainStep: 0,
     activeNewsFilter: 'all',
     activeRole: 'personal',
+    activeTrendWindow: '14d',
     liveOverrides: null,
     simMode: false,
   };
@@ -204,6 +205,24 @@
     d.model_inputs.cnh_cny_bp = d.quotes.cnh_cny_bp;
     d.thermometer = window.FXEngine.computeThermometer(d.model_inputs);
 
+    // Keep 1W/2W/MoM/YoY thermometer trends synced to live refreshed reading
+    if (d.thermometer_trends && d.thermometer_trends.daily_14d?.length) {
+      const tr = d.thermometer_trends;
+      const lastPt = tr.daily_14d[tr.daily_14d.length - 1];
+      lastPt.rert = d.thermometer.rert;
+      lastPt.pit = d.thermometer.pit;
+      lastPt.usdcny = d.quotes.usd_cny_spot;
+      ['w1', 'w2', 'mom', 'yoy'].forEach((k) => {
+        if (!tr[k]) return;
+        tr[k].delta_rert = Number((d.thermometer.rert - tr[k].base_rert).toFixed(1));
+        tr[k].delta_pit = Number((d.thermometer.pit - tr[k].base_pit).toFixed(1));
+        tr[k].delta_usdcny_pips = Math.round((d.quotes.usd_cny_spot - tr[k].base_usdcny) * 10000);
+        tr[k].rmb_chg_pct = tr[k].base_usdcny > 0
+          ? Number((((tr[k].base_usdcny - d.quotes.usd_cny_spot) / tr[k].base_usdcny) * 100).toFixed(2))
+          : 0;
+      });
+    }
+
     // Update provenance display
     if (d.provenance.usd_cny_spot) {
       d.provenance.usd_cny_spot.value = d.quotes.usd_cny_spot.toFixed(4);
@@ -333,6 +352,9 @@
       t.scissor >= 35
         ? `极高正剪刀差（T2 内部 ${t.dimensions.T2}℃ vs T1 外部 ${t.dimensions.T1}℃）：内部强结汇硬扛外部冰点利差，紧平衡天平极度敏感。`
         : `当前内外剪刀差处于常态区间（T2 ${t.dimensions.T2}℃ vs T1 ${t.dimensions.T1}℃）。`;
+
+    renderThermometerGuide(t);
+    renderRecentTrends(d.thermometer_trends, t);
 
     // 5 Hard Alert Rules
     const triggeredCnt = d.alerts.filter((a) => a.triggered).length;
@@ -870,10 +892,93 @@
         const t = STATE.dashboard.thermometer;
         window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color);
         window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit);
+        renderRecentTrends(STATE.dashboard.thermometer_trends, t);
         window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
       } else if (target === 'rrr') {
         window.FXCharts.drawRrrHistoryChart($('#canvas-rrr-history'), STATE.dashboard.fx_rrr_history);
       }
+    }
+  }
+
+  function renderThermometerGuide(thermo) {
+    const box = $('#thermo-guide-box');
+    if (!box) return;
+    const g = window.FXEngine.explainThermometer(thermo);
+    box.innerHTML = `
+      <div class="guide-head">💡 温度计白话解读</div>
+      <p class="guide-text"><strong>${g.headline}</strong><br/>${g.meaning}</p>
+      <p class="guide-rule">${g.slideRule}</p>
+      <div class="zone-ruler">
+        ${g.zones
+          .map(
+            (z) => `
+          <div class="zone-cell ${thermo.zone.code === z.code ? 'active' : ''}" title="${z.desc}">
+            <div class="zc-bar" style="background:${z.color}"></div>
+            <span class="zc-deg">${z.range}</span>
+            <strong style="color:${z.color}">${z.name}</strong>
+          </div>`
+          )
+          .join('')}
+      </div>`;
+  }
+
+  function renderRecentTrends(trends, thermo) {
+    const grid = $('#trend-kpi-grid');
+    if (!grid || !trends) return;
+
+    const cards = [
+      { key: 'w1',  title: '近1周变化',       subPrefix: `较 ${trends.w1?.base_date?.slice(5) || '--'}` },
+      { key: 'w2',  title: '近2周变化',       subPrefix: `较 ${trends.w2?.base_date?.slice(5) || '--'}` },
+      { key: 'mom', title: '环比 (较上月)',    subPrefix: `较 ${trends.mom?.base_date || '2026-11'}` },
+      { key: 'yoy', title: '同比 (较去年同期)', subPrefix: `较 ${trends.yoy?.base_date || '2025-12'}` },
+    ];
+
+    grid.innerHTML = cards
+      .map((c) => {
+        const it = trends[c.key];
+        if (!it) return '';
+        const d = it.delta_rert;
+        const badgeCls = d > 0.3 ? 'up' : d < -0.3 ? 'down' : 'flat';
+        const badgeTxt = d > 0.3 ? '升温偏强' : d < -0.3 ? '降温承压' : '高位持平';
+        const deltaCol = d > 0.3 ? 'text-jade' : d < -0.3 ? 'text-crimson' : 'text-ice';
+        const fxTxt =
+          it.rmb_chg_pct >= 0
+            ? `人民币升 ${it.rmb_chg_pct.toFixed(2)}%`
+            : `人民币调 ${it.rmb_chg_pct.toFixed(2)}%`;
+        return `
+        <div class="trend-kpi-card">
+          <div class="tk-top">
+            <span class="tk-title">${c.title}</span>
+            <span class="tk-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="tk-delta ${deltaCol}">${d >= 0 ? '+' : ''}${d.toFixed(1)}℃</div>
+          <div class="tk-meta">
+            ${c.subPrefix} (${it.base_rert.toFixed(1)}℃→${thermo.rert.toFixed(1)}℃)<br/>
+            汇价 ${it.base_usdcny.toFixed(3)} · ${fxTxt}
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    // Chip summary
+    const chip = $('#trend-direction-chip');
+    if (chip && trends.w2) {
+      const d2 = trends.w2.delta_rert;
+      chip.textContent = d2 <= -1.5 ? '近2周持续降温' : d2 >= 1.5 ? '近2周回暖升温' : '近2周高位横盘';
+    }
+
+    // Window toggle buttons & chart
+    $$('#trend-window-switch .seg-btn').forEach((b) =>
+      b.classList.toggle('active', b.dataset.window === STATE.activeTrendWindow)
+    );
+    const full = trends.daily_14d || [];
+    const slice = STATE.activeTrendWindow === '7d' ? full.slice(-6) : full;
+    window.FXCharts.drawRecentThermoChart($('#canvas-thermo-recent'), slice);
+
+    // Trend verdict
+    const vbox = $('#trend-verdict-box');
+    if (vbox) {
+      vbox.innerHTML = `<strong>近期趋势研判：</strong>${window.FXEngine.diagnoseTrends(trends, thermo)}`;
     }
   }
 
@@ -940,6 +1045,14 @@
       const provBtn = e.target.closest('[data-provenance]');
       if (provBtn) {
         openProvenanceModal(provBtn.dataset.provenance);
+        return;
+      }
+      const trendWinBtn = e.target.closest('#trend-window-switch .seg-btn');
+      if (trendWinBtn) {
+        STATE.activeTrendWindow = trendWinBtn.dataset.window;
+        if (STATE.dashboard) {
+          renderRecentTrends(STATE.dashboard.thermometer_trends, STATE.dashboard.thermometer);
+        }
         return;
       }
       const canalBtn = e.target.closest('#canal-selector .canal-node');
