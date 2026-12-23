@@ -1,0 +1,26 @@
+{
+  "name": "人民币汇率全景监测终端 · RMB FX Radar",
+  "short_name": "汇率温度计",
+  "description": "RERT/PIT双层温度计、巴拿马运河水闸、外汇存准率6级连锁反应、全球权威报道核验与2027投资风控",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d14",
+  "theme_color": "#090d14",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

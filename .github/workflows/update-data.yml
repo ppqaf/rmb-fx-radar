@@ -1,0 +1,53 @@
+name: Update RMB FX Data & Global News
+
+on:
+  schedule:
+    # 每日4次匹配全球汇市作息自动抓取公开官方数据与全球客观报道 (UTC -> 北京时间 +8)
+    # 01:25 UTC = 09:25 CST (CFETS 中间价定盘后)
+    # 03:30 UTC = 11:30 CST (香港 TMA CNH HIBOR 定盘后)
+    # 08:55 UTC = 16:55 CST (在岸收盘与中债收益率更新后)
+    # 22:15 UTC = 06:15 CST (美盘收盘、DXY/美债与隔夜全球报道更新后)
+    - cron: '25 1 * * *'
+    - cron: '30 3 * * *'
+    - cron: '55 8 * * *'
+    - cron: '15 22 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/fetch_data.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-rmb-fx-data
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest public FX data & global authoritative news
+        run: python3 scripts/fetch_data.py
+
+      - name: Commit and push updated JSON snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dashboard.json data/news.json data/snapshot.js
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(data): auto-update RMB FX & global news ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
