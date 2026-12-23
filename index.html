@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="汇率温度计" />
   <meta name="description" content="人民币汇率波动全景监测与决策终端：RERT/PIT双层温度计、巴拿马运河水闸、外汇存款准备金率6级连锁反应、全球权威报道核验与2027投资风控。" />
-  <title>人民币汇率全景监测终端 · RMB FX Radar</title>
+  <title>人民币汇率监测终端 · RMB FX Radar</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
@@ -24,7 +24,7 @@
           <h1 class="brand-title">人民币汇率监测终端</h1>
           <div class="brand-sub" id="sync-status-line">
             <span class="status-dot" id="sync-dot"></span>
-            <span id="sync-time-label">正在加载公开数据…</span>
+            <span id="sync-time-label">正在同步公开数据…</span>
           </div>
         </div>
       </div>
@@ -44,7 +44,7 @@
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
         </button>
-        <button class="icon-btn" id="btn-settings" type="button" aria-label="更新设置与云端同步" title="云端 Actions 同步设置">
+        <button class="icon-btn" id="btn-settings" type="button" aria-label="云端同步设置" title="云端同步设置">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -54,30 +54,39 @@
     </div>
   </header>
 
-  <!-- Live Market Ticker Ribbon (Always Visible) -->
-  <div class="ticker-strip" id="ticker-strip" aria-label="核心汇率实时报价条">
-    <div class="ticker-track" id="ticker-track">
-      <!-- Populated dynamically -->
+  <!-- Active Simulation Mode Banner (ONLY visible when user is simulating What-If) -->
+  <div class="sim-banner" id="sim-mode-banner" hidden>
+    <div class="sim-banner-inner">
+      <span>🧪 当前显示为<strong>模拟推演</strong>数据（非实时行情）</span>
+      <button class="sim-exit-btn" id="btn-banner-exit-sim" type="button">恢复实时</button>
     </div>
+  </div>
+
+  <!-- Live Market Ticker Ribbon (Always Visible, Click any chip for Provenance) -->
+  <div class="ticker-strip" id="ticker-strip" aria-label="核心汇率实时报价条">
+    <div class="ticker-track" id="ticker-track"></div>
   </div>
 
   <!-- Main Content Container -->
   <main class="main-shell" id="main-shell">
-    <!-- TAB 1: 总览 · 双层温度计 & What-If 沙盘 -->
+    <!-- TAB 1: 总览 · 今日结论、双层温度计与近期变化 -->
     <section class="tab-panel active" id="tab-overview" data-tab="overview">
       <!-- Dual-Layer Thermometer Hero -->
       <article class="surface-card hero-thermo-card">
         <div class="card-head">
           <div>
-            <span class="kicker">DUAL-LAYER QUANTITATIVE THERMOMETER</span>
-            <h2 class="card-title">双层人民币汇率温度计</h2>
+            <h2 class="card-title">人民币汇率双层温度计</h2>
+            <span class="sub-hint">50°为多空分界 · 越高越偏升值，越低越偏贬值</span>
           </div>
           <span class="regime-badge" id="regime-badge">加载中…</span>
         </div>
 
+        <!-- System Daily Conclusion (What the system can judge, don't leave to the user) -->
+        <div class="verdict-banner" id="daily-verdict-banner"></div>
+
         <div class="thermo-grid">
           <div class="gauge-wrap">
-            <canvas id="canvas-rert-gauge" width="320" height="205"></canvas>
+            <canvas id="canvas-rert-gauge" width="320" height="204"></canvas>
             <div class="gauge-caption">
               <span class="zone-pill" id="rert-zone-pill">--</span>
               <span class="sub-stat" id="rert-static-compare">静态基准 --℃</span>
@@ -87,39 +96,39 @@
           <div class="pit-scissor-col">
             <div class="mini-panel">
               <div class="mini-head">
-                <span>第二层 · 政策干预张力仪 PIT</span>
+                <span>央行干预张力 (PIT)</span>
                 <strong class="mono" id="pit-readout">--</strong>
               </div>
-              <canvas id="canvas-pit-bar" width="300" height="62"></canvas>
+              <div class="mini-status" id="pit-status-text">--</div>
+              <canvas id="canvas-pit-bar" width="300" height="56"></canvas>
               <div class="pit-scale-labels">
-                <span>-100 防贬值极限</span>
+                <span>-100 强托底</span>
                 <span>0 中性</span>
-                <span>+100 防升值刹车</span>
+                <span>+100 强刹车</span>
               </div>
             </div>
 
             <div class="mini-panel scissor-panel">
               <div class="mini-head">
-                <span>内外剪刀差 (T2 − T1)</span>
+                <span>内外多空分歧 (剪刀差)</span>
                 <strong class="mono highlight-amber" id="scissor-readout">--</strong>
               </div>
-              <p class="mini-desc" id="scissor-explain">衡量“内部结汇动能”与“外部利差压制”的多空撕裂程度。</p>
+              <div class="mini-status" id="scissor-status-text">--</div>
+              <p class="mini-desc" id="scissor-explain"></p>
             </div>
           </div>
         </div>
 
-        <!-- Plain-Chinese Readout Guide & 5-Zone Ruler -->
+        <!-- Plain-Chinese Readout Guide & Interactive 5-Zone Ruler -->
         <div class="thermo-guide-box" id="thermo-guide-box"></div>
-
-        <p class="regime-explain" id="regime-explain"></p>
       </article>
 
       <!-- Recent Thermometer Trend Tracking: 1W / 2W / MoM / YoY -->
       <article class="surface-card" id="thermo-trend-card">
         <div class="card-head">
           <div>
-            <span class="kicker">THERMOMETER MOMENTUM · 1W / 2W / MOM / YOY</span>
-            <h2 class="card-title">近期温度变化追踪（周度 · 环比 · 同比）</h2>
+            <h2 class="card-title">近期温度变化（周度 · 环比 · 同比）</h2>
+            <span class="sub-hint">两根线同向：往上=人民币走强，往下=人民币走弱</span>
           </div>
           <span class="meta-chip" id="trend-direction-chip">--</span>
         </div>
@@ -127,139 +136,148 @@
         <div class="trend-kpi-grid" id="trend-kpi-grid"></div>
 
         <div class="segmented-control compact-seg" id="trend-window-switch">
-          <button class="seg-btn" data-window="7d" type="button">近1周走势 (5交易日)</button>
-          <button class="seg-btn active" data-window="14d" type="button">近2周走势 (14交易日)</button>
+          <button class="seg-btn" data-window="7d" type="button">近1周 (5交易日)</button>
+          <button class="seg-btn active" data-window="14d" type="button">近2周 (14交易日)</button>
         </div>
 
         <div class="chart-box">
           <canvas id="canvas-thermo-recent" width="640" height="220"></canvas>
         </div>
         <div class="chart-legend">
-          <span><i class="dot" style="background:#d9a84e"></i>RERT 温度计 (左轴 ℃ · 越低越偏贬值)</span>
-          <span><i class="dot" style="background:#26c485"></i>在岸 USD/CNY (右轴 · 越高代表人民币贬值)</span>
+          <span><i class="dot" style="background:#d9a84e"></i>温度计 (左轴 ℃ · 往上=偏强)</span>
+          <span><i class="dot" style="background:#26c485"></i>汇价强弱 (右轴 USD/CNY · 往上=升值)</span>
         </div>
 
         <div class="trend-verdict-box" id="trend-verdict-box"></div>
       </article>
 
-      <!-- 5 Hard Automated Alert Rules -->
+      <!-- Smart Alerts (Only show triggered rules by default; tap to view all 5 & tap again to collapse) -->
       <article class="surface-card">
-        <div class="card-head">
+        <div class="card-head" style="margin-bottom:8px;">
           <div>
-            <span class="kicker">AUTOMATED 5-RULE GUARDRAILS</span>
-            <h2 class="card-title">五条硬性拐点监测哨兵</h2>
+            <h2 class="card-title">拐点风险哨兵</h2>
+            <span class="sub-hint">自动盯防 5 项异常阈值，无异常不打扰</span>
           </div>
-          <span class="meta-chip" id="alert-summary-chip">--</span>
+          <button class="text-btn" id="btn-toggle-all-alerts" type="button" aria-expanded="false">展开全部5条 ▾</button>
         </div>
         <div class="alert-list" id="alert-list"></div>
       </article>
 
-      <!-- 4-Dimension Breakdown + 12 Tappable Provenance Factors -->
-      <article class="surface-card">
-        <div class="card-head">
-          <div>
-            <span class="kicker">4 DIMENSIONS · 12 PUBLIC FACTORS</span>
-            <h2 class="card-title">四维温标拆解与因子溯源</h2>
+      <!-- Progressive Disclosure A: 4-Dimension & 12 Public Factors -->
+      <article class="surface-card disclosure-card" id="card-factors">
+        <button class="disclosure-trigger" data-toggle-section="factors" type="button" aria-expanded="false">
+          <div class="dt-left">
+            <h2 class="card-title">四维温标拆解与 12 项公开数据溯源</h2>
+            <div class="dt-preview" id="factors-preview-pills"></div>
           </div>
-          <span class="tap-hint">点击任意指标查证来源 ⓘ</span>
-        </div>
-        <div class="dim-bars" id="dim-bars"></div>
-        <div class="factor-grid" id="factor-grid"></div>
-      </article>
-
-      <!-- Interactive What-If Stress Test Sandbox -->
-      <article class="surface-card sandbox-card" id="whatif-sandbox">
-        <div class="card-head">
-          <div>
-            <span class="kicker">INTERACTIVE WHAT-IF SIMULATOR</span>
-            <h2 class="card-title">交互式压力测试沙盘</h2>
-          </div>
-          <button class="text-btn" id="btn-reset-whatif" type="button">恢复实时值</button>
-        </div>
-        <p class="section-lead">一键模拟央行调升/调降外汇存准率、美联储转向或外部冲击，实时推演双层温度计与体制切换：</p>
-
-        <div class="preset-row" id="whatif-presets">
-          <button class="preset-chip" data-preset="live" type="button">实时基准</button>
-          <button class="preset-chip" data-preset="fxrrr8" type="button">外汇存准再升→8%</button>
-          <button class="preset-chip" data-preset="fedcut" type="button">美联储转降息·DXY 97.5</button>
-          <button class="preset-chip" data-preset="dxy109" type="button">强美元冲109·关税升级</button>
-          <button class="preset-chip" data-preset="fxrrr4" type="button">外汇存准回调→4%</button>
-        </div>
-
-        <div class="slider-stack">
-          <label class="slider-item">
-            <div class="slider-meta">
-              <span>美元指数 DXY</span>
-              <strong class="mono" id="val-sim-dxy">106.3</strong>
-            </div>
-            <input type="range" id="sim-dxy" min="94" max="112" step="0.2" value="106.3" />
-          </label>
-          <label class="slider-item">
-            <div class="slider-meta">
-              <span>中美 10Y 国债利差 (%)</span>
-              <strong class="mono" id="val-sim-spread">-3.50%</strong>
-            </div>
-            <input type="range" id="sim-spread" min="-4.2" max="-1.2" step="0.05" value="-3.50" />
-          </label>
-          <label class="slider-item">
-            <div class="slider-meta">
-              <span>银行月度结售汇顺逆差 (亿美元)</span>
-              <strong class="mono" id="val-sim-settle">+532亿</strong>
-            </div>
-            <input type="range" id="sim-settle" min="-400" max="800" step="10" value="532" />
-          </label>
-          <label class="slider-item">
-            <div class="slider-meta">
-              <span>中间价影子偏离度 (+托底 / -防升值, bp)</span>
-              <strong class="mono" id="val-sim-dev">+65 bp</strong>
-            </div>
-            <input type="range" id="sim-dev" min="-350" max="1200" step="10" value="65" />
-          </label>
-          <label class="slider-item">
-            <div class="slider-meta">
-              <span>CFETS 一篮子汇率指数</span>
-              <strong class="mono" id="val-sim-cfets">106.2</strong>
-            </div>
-            <input type="range" id="sim-cfets" min="95" max="110" step="0.2" value="106.2" />
-          </label>
-        </div>
-
-        <div class="sim-output-box" id="sim-output-box">
-          <!-- Dynamically updated simulation readout & action alert -->
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="disclosure-body" id="body-factors" hidden>
+          <p class="section-lead">点击任意指标卡片即可查看官方发布机构、截点日期与原始核验链接：</p>
+          <div class="dim-bars" id="dim-bars"></div>
+          <div class="factor-grid" id="factor-grid"></div>
         </div>
       </article>
 
-      <!-- 2024-2026 Historical Backtest Chart -->
-      <article class="surface-card">
-        <div class="card-head">
-          <div>
-            <span class="kicker">2024.03 – 2026.12 EMPIRICAL BACKTEST</span>
-            <h2 class="card-title">跨周期回测：为何传统线性模型在2026年失效</h2>
+      <!-- Progressive Disclosure B: Interactive What-If Stress Test Sandbox -->
+      <article class="surface-card disclosure-card sandbox-card" id="whatif-sandbox">
+        <button class="disclosure-trigger" data-toggle-section="sandbox" type="button" aria-expanded="false">
+          <div class="dt-left">
+            <h2 class="card-title">压力测试沙盘（假如央行再动手…）</h2>
+            <span class="sub-hint">一键演练外汇存准率再升至8%、美联储降息或强美元冲击</span>
           </div>
-        </div>
-        <div class="stat-pill-row">
-          <div class="stat-mini">
-            <span>动态 RERT 相关性</span>
-            <strong class="mono text-jade">r = +0.722</strong>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="disclosure-body" id="body-sandbox" hidden>
+          <div class="sandbox-toolbar">
+            <span class="sub-hint">点击场景模拟，再点一次恢复实时：</span>
+            <button class="text-btn" id="btn-reset-whatif" type="button" hidden>恢复实时</button>
           </div>
-          <div class="stat-mini">
-            <span>纯外部模型 2026 相关性</span>
-            <strong class="mono text-crimson">r = -0.852</strong>
+
+          <div class="preset-row" id="whatif-presets">
+            <button class="preset-chip" data-preset="fxrrr8" type="button">外汇存准再升→8%</button>
+            <button class="preset-chip" data-preset="fedcut" type="button">美联储转降息·DXY 97.5</button>
+            <button class="preset-chip" data-preset="dxy109" type="button">强美元冲109·关税升级</button>
+            <button class="preset-chip" data-preset="fxrrr4" type="button">外汇存准回调→4%</button>
           </div>
-          <div class="stat-mini">
-            <span>PIT 极值拐点命中</span>
-            <strong class="mono text-gold">3 / 3 次</strong>
+
+          <div class="slider-stack">
+            <label class="slider-item">
+              <div class="slider-meta">
+                <span>美元指数 DXY</span>
+                <strong class="mono" id="val-sim-dxy">106.3</strong>
+              </div>
+              <input type="range" id="sim-dxy" min="94" max="112" step="0.2" value="106.3" />
+            </label>
+            <label class="slider-item">
+              <div class="slider-meta">
+                <span>中美 10Y 国债利差 (%)</span>
+                <strong class="mono" id="val-sim-spread">-3.50%</strong>
+              </div>
+              <input type="range" id="sim-spread" min="-4.2" max="-1.2" step="0.05" value="-3.50" />
+            </label>
+            <label class="slider-item">
+              <div class="slider-meta">
+                <span>银行月度结售汇顺逆差 (亿美元)</span>
+                <strong class="mono" id="val-sim-settle">+532亿</strong>
+              </div>
+              <input type="range" id="sim-settle" min="-400" max="800" step="10" value="532" />
+            </label>
+            <label class="slider-item">
+              <div class="slider-meta">
+                <span>中间价影子偏离度 (+托底 / -防升值, bp)</span>
+                <strong class="mono" id="val-sim-dev">+65 bp</strong>
+              </div>
+              <input type="range" id="sim-dev" min="-350" max="1200" step="10" value="65" />
+            </label>
+            <label class="slider-item">
+              <div class="slider-meta">
+                <span>CFETS 一篮子汇率指数</span>
+                <strong class="mono" id="val-sim-cfets">106.2</strong>
+              </div>
+              <input type="range" id="sim-cfets" min="95" max="110" step="0.2" value="106.2" />
+            </label>
           </div>
+
+          <div class="sim-output-box" id="sim-output-box"></div>
         </div>
-        <div class="chart-box">
-          <canvas id="canvas-backtest" width="640" height="280"></canvas>
+      </article>
+
+      <!-- Progressive Disclosure C: 2024-2026 Historical Backtest -->
+      <article class="surface-card disclosure-card" id="card-backtest">
+        <button class="disclosure-trigger" data-toggle-section="backtest" type="button" aria-expanded="false">
+          <div class="dt-left">
+            <h2 class="card-title">2024–2026 历史回测：为何单看美债会看反</h2>
+            <span class="sub-hint">动态温度计正相关 r=+0.72 · 3次极端政策拐点全部命中</span>
+          </div>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="disclosure-body" id="body-backtest" hidden>
+          <div class="stat-pill-row">
+            <div class="stat-mini">
+              <span>本温度计准度</span>
+              <strong class="mono text-jade">r = +0.72</strong>
+            </div>
+            <div class="stat-mini">
+              <span>只看美债利差(2026)</span>
+              <strong class="mono text-crimson">r = -0.85</strong>
+            </div>
+            <div class="stat-mini">
+              <span>政策拐点命中</span>
+              <strong class="mono text-gold">3 / 3 次</strong>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="canvas-backtest" width="640" height="268"></canvas>
+          </div>
+          <div class="chart-legend">
+            <span><i class="dot" style="background:#d9a84e"></i>RERT 综合温度(℃)</span>
+            <span><i class="dot" style="background:#5ba4e5"></i>传统外部 T1(℃)</span>
+            <span><i class="dot" style="background:#e85560"></i>PIT 政策张力</span>
+          </div>
+          <div class="milestone-list" id="milestone-list"></div>
+          <p class="regime-explain" id="regime-explain"></p>
         </div>
-        <div class="chart-legend">
-          <span><i class="dot" style="background:#d9a84e"></i>RERT 综合温度(℃)</span>
-          <span><i class="dot" style="background:#5ba4e5"></i>传统外部 T1(℃)</span>
-          <span><i class="dot" style="background:#e85560"></i>PIT 张力仪(缩放)</span>
-        </div>
-        <div class="milestone-list" id="milestone-list"></div>
       </article>
     </section>
 
@@ -268,22 +286,21 @@
       <article class="surface-card">
         <div class="card-head">
           <div>
-            <span class="kicker">PANAMA CANAL ARCHITECTURE · 《汇率.DOCX》升级版</span>
-            <h2 class="card-title">离在岸“巴拿马运河”四级水闸监测</h2>
+            <h2 class="card-title">离在岸“巴拿马运河”四级水闸</h2>
+            <span class="sub-hint">融合《汇率.docx》与2026最新运行机制 · 点击切换环节</span>
           </div>
         </div>
-        <p class="section-lead">在岸 CNY 如水位稳定的内陆湖，香港 CNH 为调节大洋水压的闸室。点击下方四级金融工程组件查看2026年底实时水文数据：</p>
 
         <div class="canal-tabs" id="canal-selector">
           <button class="canal-node active" data-canal="lake" type="button">
             <span class="node-step">01</span>
             <strong>在岸内陆湖</strong>
-            <small>CNY · 实盘入水口</small>
+            <small>CNY · 结汇入水口</small>
           </button>
           <button class="canal-node" data-canal="dam" type="button">
             <span class="node-step">02</span>
             <strong>防波堤与标尺</strong>
-            <small>中间价 & 外汇管理</small>
+            <small>中间价 &amp; 外汇管理</small>
           </button>
           <button class="canal-node" data-canal="lock" type="button">
             <span class="node-step">03</span>
@@ -293,7 +310,7 @@
           <button class="canal-node" data-canal="tunnel" type="button">
             <span class="node-step">04</span>
             <strong>地下循环暗渠</strong>
-            <small>大行 NFA & 掉期</small>
+            <small>大行 NFA &amp; 掉期</small>
           </button>
         </div>
 
@@ -304,15 +321,14 @@
       <article class="surface-card">
         <div class="card-head">
           <div>
-            <span class="kicker">QUANTITATIVE CONTROL BOUNDARY STRESS TEST</span>
-            <h2 class="card-title">“外储大于海外人民币即可控盘”四口径压力测试</h2>
+            <h2 class="card-title">“外储控盘力”四口径压力测试</h2>
+            <span class="sub-hint">锚定 33,841 亿美元官方外储（不含 7,894 万盎司黄金）</span>
           </div>
-          <button class="info-chip" data-provenance="fx_reserves" type="button">外储 $3.38万亿 ⓘ</button>
+          <button class="info-chip" data-provenance="fx_reserves" type="button">核验外储 ⓘ</button>
         </div>
-        <p class="section-lead">锚定 2026年11月末官方外储 <strong>33,841 亿美元</strong>（不含 7,894 万盎司黄金）与基准汇价 6.708，逐层测试真实控盘边界：</p>
         <div class="stress-bars" id="reserve-stress-bars"></div>
         <div class="insight-callout">
-          <strong>实证结论：</strong>在纯粹的离岸现货池（10.70x）层面，官方具备压倒性控盘力；但一旦拓展至广义涉外筹码（1.42x）及无资本管制 IMF ARA 基准（0.57x），控盘力迅速收窄——印证官方掌控力高度依存于<strong>外汇管理这道堤坝</strong>，绝无脱离基本面的“无限控盘”。
+          <strong>一句话结论：</strong>在离岸现货池（10.70x）层面官方拥有压倒性筹码；但一旦放开至无资本管制 IMF ARA 基准，覆盖率骤降至 57%——<strong>外汇管理堤坝本身</strong>才是控盘力的真正前提。
         </div>
       </article>
 
@@ -320,30 +336,33 @@
       <article class="surface-card">
         <div class="card-head">
           <div>
-            <span class="kicker">MUNDELL TRILEMMA · 2026 EMPIRICAL PROOF</span>
-            <h2 class="card-title">蒙代尔不可能三角：2026 中日现实对照</h2>
+            <h2 class="card-title">蒙代尔不可能三角：2026 中日对照</h2>
+            <span class="sub-hint">为何日本连加 7 次息日元仍破 160，而中国稳守 6.70</span>
           </div>
         </div>
         <div class="compare-grid" id="trilemma-compare"></div>
         <div class="hidden-cost-box">
-          <h3>隐蔽代价转嫁的三条 2026 结构性暗线</h3>
+          <h3>稳汇率的隐蔽代价：2026 三条结构性暗线</h3>
           <ul>
-            <li><strong>出口价格竞争力考验：</strong>CFETS 飙升至 106.19、BIS 篮子创 113.94 历史高位，挤压传统中低端外贸利润。</li>
-            <li><strong>国内宽货币节奏约束：</strong>为防汇率超调，1年期 LPR 长期锚定 3.00%，直至 2026.11 才改以 1.25% 隔夜逆回购温和宽松。</li>
-            <li><strong>中下游企业盈利挤压：</strong>全球能源通胀输入成本 vs 国内偏低 CPI（11月 0.6%），形成剪刀差挤压。</li>
+            <li><strong>出口价格竞争力考验：</strong>CFETS 升至 106.19、BIS 创 113.94 新高，考验传统中低端外贸利润。</li>
+            <li><strong>国内宽货币节奏约束：</strong>1 年期 LPR 长期锚定 3.00%，央行改以 1.25% 隔夜逆回购温和宽松。</li>
+            <li><strong>中下游企业利润挤压：</strong>全球能源输入成本与国内偏低 CPI（0.6%）形成剪刀差。</li>
           </ul>
         </div>
       </article>
 
-      <!-- Empirical Audit of 汇率.docx -->
-      <article class="surface-card">
-        <div class="card-head">
-          <div>
-            <span class="kicker">DOCUMENT EMPIRICAL AUDIT</span>
+      <!-- Empirical Audit of 汇率.docx (Collapsible for calm reading) -->
+      <article class="surface-card disclosure-card" id="card-audit">
+        <button class="disclosure-trigger" data-toggle-section="audit" type="button" aria-expanded="false">
+          <div class="dt-left">
             <h2 class="card-title">《汇率.docx》六大核心命题实证校准</h2>
+            <span class="sub-hint">含 2023 春季 vs 2026 结售汇断代修正与 CIPS 口径更新</span>
           </div>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="disclosure-body" id="body-audit" hidden>
+          <div class="audit-list" id="audit-list"></div>
         </div>
-        <div class="audit-list" id="audit-list"></div>
       </article>
     </section>
 
@@ -353,22 +372,22 @@
       <article class="surface-card spotlight-rrr-card">
         <div class="card-head">
           <div>
-            <span class="kicker">PBOC MACRO-PRUDENTIAL LANDMARK EVENT</span>
-            <h2 class="card-title">外汇存款准备金率：4% → 6% 深度拆解</h2>
+            <h2 class="card-title">外汇存款准备金率：4% → 6% 拆解</h2>
+            <span class="sub-hint">2026年11月15日生效 · 近五年首次上调</span>
           </div>
-          <button class="info-chip" data-provenance="fx_deposit_rrr" type="button">2026.11.15生效 ⓘ</button>
+          <button class="info-chip" data-provenance="fx_deposit_rrr" type="button">官方公告 ⓘ</button>
         </div>
 
         <div class="rrr-kpi-row">
           <div class="rrr-kpi">
             <span>现行比率</span>
             <strong class="mono text-gold">6.0%</strong>
-            <small>近5年首次上调 (+2pct)</small>
+            <small>上调 +2 个百分点</small>
           </div>
           <div class="rrr-kpi">
-            <span>冻结美元流动性</span>
+            <span>冻结境内美元</span>
             <strong class="mono text-crimson">~240亿美元</strong>
-            <small>按1.24万亿外币存款</small>
+            <small>按 1.24 万亿外币存款</small>
           </div>
           <div class="rrr-kpi">
             <span>政策真实意图</span>
@@ -378,30 +397,35 @@
         </div>
 
         <div class="chart-box">
-          <canvas id="canvas-rrr-history" width="640" height="240"></canvas>
+          <canvas id="canvas-rrr-history" width="640" height="232"></canvas>
         </div>
         <div class="chart-legend">
           <span><i class="dot" style="background:#d9a84e"></i>外汇存款准备金率(%)</span>
           <span><i class="dot" style="background:#26c485"></i>调整前 USD/CNY</span>
-          <span><i class="dot" style="background:#5ba4e5"></i>调整1个月后 USD/CNY</span>
+          <span><i class="dot" style="background:#5ba4e5"></i>1个月后 USD/CNY</span>
         </div>
 
-        <div class="rrr-timeline" id="rrr-timeline"></div>
+        <button class="disclosure-inline-btn" data-toggle-section="rrr-history" type="button" aria-expanded="false">
+          <span>查看 2021–2026 历次 6 轮调整明细与查证链接</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="disclosure-body" id="body-rrr-history" hidden>
+          <div class="rrr-timeline" id="rrr-timeline"></div>
+        </div>
       </article>
 
       <!-- Interactive 6-Stage Causal Chain Reaction Engine -->
       <article class="surface-card">
         <div class="card-head">
           <div>
-            <span class="kicker">6-STAGE CAUSAL TRANSMISSION ENGINE</span>
-            <h2 class="card-title">六级跨市场连锁反应交互推演</h2>
+            <h2 class="card-title">六级跨市场连锁反应交互图</h2>
+            <span class="sub-hint">点击下方 1→6 级节点，看清政策如何传导到股债金汇</span>
           </div>
         </div>
-        <p class="section-lead">切换调控方向，逐级点击节点拆解外汇存准率如何从商业银行资产负债表传导至股/债/金/汇大类资产：</p>
 
         <div class="segmented-control" id="chain-dir-switch">
-          <button class="seg-btn active" data-dir="hike" type="button">上调存准率 (4%→6%→8% 踩刹车)</button>
-          <button class="seg-btn" data-dir="cut" type="button">下调存准率 (6%→4% 防贬值)</button>
+          <button class="seg-btn active" data-dir="hike" type="button">上调存准率 (踩刹车防急升)</button>
+          <button class="seg-btn" data-dir="cut" type="button">下调存准率 (注水防急贬)</button>
         </div>
 
         <div class="chain-stepper" id="chain-stepper"></div>
@@ -412,94 +436,67 @@
       <article class="surface-card">
         <div class="card-head">
           <div>
-            <span class="kicker">PBOC BIDIRECTIONAL FX TOOLBOX</span>
-            <h2 class="card-title">央行六大逆周期外汇工具全景仪</h2>
+            <h2 class="card-title">央行六大逆周期外汇工具箱</h2>
+            <span class="sub-hint">一眼看清哪些工具已启动、哪些还留有后手</span>
           </div>
         </div>
         <div class="toolbox-grid" id="toolbox-grid"></div>
       </article>
     </section>
 
-    <!-- TAB 4: 全球 · 权威报道拆解与公开数据查证 -->
+    <!-- TAB 4: 报道 · 全球权威报道拆解与公开数据查证 -->
     <section class="tab-panel" id="tab-news" data-tab="news">
       <!-- NLP Sentiment Telemetry -->
       <article class="surface-card">
         <div class="card-head">
           <div>
-            <span class="kicker">GLOBAL OBJECTIVE NEWS &amp; POLICY NLP ENGINE</span>
-            <h2 class="card-title">全球权威报道情绪监测与事件拆解</h2>
+            <h2 class="card-title">全球权威报道拆解与情绪监测</h2>
+            <span class="sub-hint">点击分类筛选，再点一次取消筛选</span>
           </div>
-          <span class="meta-chip" id="news-count-chip">-- 篇</span>
+          <span class="meta-chip" id="news-count-chip">-- 条</span>
         </div>
 
         <div class="nlp-kpi-row" id="nlp-kpi-row"></div>
 
-        <div class="filter-row" id="news-filter-row">
-          <button class="filter-pill active" data-filter="all" type="button">全部权威流</button>
-          <button class="filter-pill" data-filter="policy_anchor" type="button">关键政策锚</button>
-          <button class="filter-pill" data-filter="official" type="button">央行/官方RSS</button>
-          <button class="filter-pill" data-filter="media_zh" type="button">中文深度媒体</button>
-          <button class="filter-pill" data-filter="media_en" type="button">国际客观报道</button>
-        </div>
+        <div class="filter-row" id="news-filter-row"></div>
 
         <div class="news-feed" id="news-feed"></div>
+        <button class="secondary-btn full-width-btn" id="btn-news-more" type="button" hidden>展开更多报道</button>
       </article>
 
       <!-- Full Data Provenance & Transparency Verification Directory -->
-      <article class="surface-card">
-        <div class="card-head">
-          <div>
-            <span class="kicker">100% PUBLIC &amp; VERIFIABLE DATA SOURCES</span>
-            <h2 class="card-title">全指标公开数据源查证中心</h2>
+      <article class="surface-card disclosure-card" id="card-provenance">
+        <button class="disclosure-trigger" data-toggle-section="provenance" type="button" aria-expanded="false">
+          <div class="dt-left">
+            <h2 class="card-title">全指标公开数据源查证中心（13 项）</h2>
+            <span class="sub-hint">所有数据来自免商业许可公开接口，点开可直达官网核验</span>
           </div>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="disclosure-body" id="body-provenance" hidden>
+          <div class="provenance-list" id="provenance-directory"></div>
         </div>
-        <p class="section-lead">所有指标均来自免商业许可的公开官方接口或可核验财经源。点击任意条目可直接跳转官方原始网站核验，严禁伪造实时数字：</p>
-        <div class="provenance-list" id="provenance-directory"></div>
       </article>
     </section>
 
-    <!-- TAB 5: 情景 · 2027 推演、投资剧本与风控测算器 -->
+    <!-- TAB 5: 风控 · 2027 推演、投资剧本与盈亏平衡测算器 -->
     <section class="tab-panel" id="tab-strategy" data-tab="strategy">
-      <!-- 2027 3-Scenario Quantitative Matrix -->
-      <article class="surface-card">
+      <!-- Interactive USD Deposit vs RMB Breakeven Calculator (High-frequency tool placed first!) -->
+      <article class="surface-card calc-card" id="calc-section">
         <div class="card-head">
           <div>
-            <span class="kicker">2027 MACRO SCENARIO MATRIX</span>
-            <h2 class="card-title">2027 年三大情景定量推演与政策阈值</h2>
+            <h2 class="card-title">“换汇存美元 vs 留人民币”划算吗？</h2>
+            <span class="sub-hint">已自动代入实时汇价 · 一键算清人民币升值多少会吃光美元利息</span>
           </div>
         </div>
-        <p class="section-lead">点击任意情景卡可查看央行政策响应，并支持一键导入至总览页 What-If 沙盘实测温度变化：</p>
-        <div class="scenario-stack" id="scenario-stack"></div>
-      </article>
 
-      <!-- Role-Based Investment Playbook (Personal Primary + Enterprise / Inst Switch) -->
-      <article class="surface-card">
-        <div class="card-head">
-          <div>
-            <span class="kicker">TEMPERATURE-DRIVEN ALLOCATION PLAYBOOK</span>
-            <h2 class="card-title">分角色投资建议与跨资产配比</h2>
-          </div>
-          <span class="zone-pill-sm" id="strategy-temp-badge">当前 --℃</span>
+        <div class="calc-target-presets" id="calc-target-presets">
+          <span class="sub-hint">1年后汇率一键预设：</span>
+          <button class="preset-chip" data-target-fx="6.65" type="button">基准 6.65</button>
+          <button class="preset-chip active" data-target-fx="6.55" type="button">偏强 6.55</button>
+          <button class="preset-chip" data-target-fx="6.40" type="button">高盛 6.40</button>
+          <button class="preset-chip" data-target-fx="7.00" type="button">贬值 7.00</button>
         </div>
-
-        <div class="segmented-control" id="role-switch">
-          <button class="seg-btn active" data-role="personal" type="button">个人/家庭配置 (主)</button>
-          <button class="seg-btn" data-role="enterprise" type="button">外贸出口企业</button>
-          <button class="seg-btn" data-role="institution" type="button">跨境资产机构</button>
-        </div>
-
-        <div class="playbook-content" id="playbook-content"></div>
-      </article>
-
-      <!-- Interactive USD Deposit vs RMB Breakeven Calculator -->
-      <article class="surface-card calc-card">
-        <div class="card-head">
-          <div>
-            <span class="kicker">FX BREAKEVEN CALCULATOR</span>
-            <h2 class="card-title">“换汇存美元 vs 留人民币”盈亏平衡测算器</h2>
-          </div>
-        </div>
-        <p class="section-lead">实算表面高息美元定存的真实汇兑风险——看清人民币升值到多少就会把全年利差吃光：</p>
 
         <div class="calc-inputs">
           <label class="calc-field">
@@ -515,7 +512,7 @@
             <input type="number" id="calc-usd-rate" value="3.80" min="0" max="10" step="0.1" />
           </label>
           <label class="calc-field">
-            <span>人民币理财/稳健收益 (%)</span>
+            <span>人民币稳健理财收益 (%)</span>
             <input type="number" id="calc-rmb-rate" value="1.85" min="0" max="10" step="0.1" />
           </label>
           <label class="calc-field">
@@ -523,7 +520,7 @@
             <input type="number" id="calc-spread-cost" value="0.45" min="0" max="2.0" step="0.05" />
           </label>
           <label class="calc-field">
-            <span>假设1年后目标汇率 (USD/CNY)</span>
+            <span>假设1年后汇率 (USD/CNY)</span>
             <input type="number" id="calc-target" value="6.55" min="5.5" max="8.0" step="0.01" />
           </label>
         </div>
@@ -531,17 +528,47 @@
         <div class="calc-result-box" id="calc-result-box"></div>
       </article>
 
+      <!-- Role-Based Investment Playbook -->
+      <article class="surface-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">分角色投资建议与资产配比</h2>
+            <span class="sub-hint">根据当前温度自动匹配对应区间的稳健策略</span>
+          </div>
+          <span class="zone-pill-sm" id="strategy-temp-badge">当前 --℃</span>
+        </div>
+
+        <div class="segmented-control" id="role-switch">
+          <button class="seg-btn active" data-role="personal" type="button">个人/家庭 (主)</button>
+          <button class="seg-btn" data-role="enterprise" type="button">外贸企业</button>
+          <button class="seg-btn" data-role="institution" type="button">跨境机构</button>
+        </div>
+
+        <div class="playbook-content" id="playbook-content"></div>
+      </article>
+
+      <!-- 2027 3-Scenario Quantitative Matrix -->
+      <article class="surface-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">2027 年三大宏观情景与政策阈值</h2>
+            <span class="sub-hint">点击情景按钮可直接导入总览沙盘演练温度变化</span>
+          </div>
+        </div>
+        <div class="scenario-stack" id="scenario-stack"></div>
+      </article>
+
       <!-- Five Hard Risk Redlines & Disclaimer -->
       <article class="surface-card risk-card">
         <div class="card-head">
           <div>
-            <span class="kicker">RISK MANAGEMENT &amp; COMPLIANCE</span>
             <h2 class="card-title">五大硬核风控红线与免责提示</h2>
+            <span class="sub-hint">保住本金永远排在赚取利差之前</span>
           </div>
         </div>
         <div class="risk-list" id="risk-list"></div>
         <div class="disclaimer-box">
-          <strong>重要免责声明：</strong>本看板基于全球公开官方统计、市场行情与定量学术模型自动计算生成，仅用于宏观周期研究、汇率传导机制科普与个人风险管理参考，<strong>不构成任何持牌证券、期货或外汇投资建议，也不构成具体买卖邀约</strong>。外汇及跨境资产价格受突发地缘政治、央行超预期政策与流动性冲击影响极大，请务必结合自身真实流动性需求与风险承受能力审慎决策。
+          <strong>重要免责声明：</strong>本看板基于全球公开官方统计、市场行情与定量学术模型自动计算生成，仅用于宏观周期研究、汇率传导机制科普与个人风险管理参考，<strong>不构成任何持牌证券、期货或外汇投资建议，也不构成具体买卖邀约</strong>。请务必结合自身真实流动性需求与风险承受能力审慎决策。
         </div>
       </article>
     </section>
@@ -577,7 +604,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div>
-          <span class="kicker">DATA PROVENANCE &amp; VERIFICATION</span>
+          <span class="sub-hint">数据来源与官方核验</span>
           <h3 id="prov-title">指标溯源核验</h3>
         </div>
         <button class="close-btn" data-close-modal="provenance-modal" type="button" aria-label="关闭">✕</button>
@@ -592,39 +619,45 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <div>
-          <span class="kicker">DUAL-TRACK LIVE UPDATE SETTINGS</span>
-          <h3 id="settings-title">双轨实时更新与云端同步</h3>
+          <span class="sub-hint">自动同步与高级选项</span>
+          <h3 id="settings-title">数据更新设置</h3>
         </div>
         <button class="close-btn" data-close-modal="settings-modal" type="button" aria-label="关闭">✕</button>
       </div>
       <div class="sheet-body">
         <div class="sync-explain-card">
-          <h4>轨道一：浏览器秒级直连（免配置）</h4>
-          <p>点击顶部「刷新」立即直连欧洲央行 Frankfurter 与 Open-ER 公开 CORS 接口拉取最新 USD/CNY、USD/JPY、EUR/USD 并瞬时重算双层温度计。</p>
+          <h4>无需配置 · 自动保鲜</h4>
+          <p>每次打开网页或返回页面时，系统会自动拉取最新公开汇价并重算温度计；云端每天按汇市作息自动全量更新 4 次（09:25、11:30、16:55、06:15）。</p>
         </div>
         <div class="sync-explain-card">
-          <h4>轨道二：GitHub Actions 全量抓取（每日4次自动 + 可选一键触发）</h4>
-          <p>仓库 <code>ppqaf/rmb-fx-radar</code> 每日按北京时间 09:25、11:30、16:55、06:15 自动更新 CFETS 中间价、CFETS/BIS 指数、中美国债曲线、香港 TMA HIBOR、HKMA 存款及全球报道。</p>
+          <h4>可选高级：手机远程唤醒云端全量更新</h4>
+          <p>如需立刻重抓央行/外管局/全球报道，可在此保存仅存本机的 GitHub Fine-grained PAT（需要 Actions: Write 权限）。</p>
           <label class="calc-field" style="margin-top:10px;">
-            <span>可选：GitHub Fine-grained PAT（仅存本机浏览器，用于手机一键远程唤醒 Actions）</span>
-            <input type="password" id="input-gh-pat" placeholder="github_pat_...（可留空）" autocomplete="off" />
+            <span>GitHub Fine-grained PAT（仅存本机）</span>
+            <input type="password" id="input-gh-pat" placeholder="github_pat_..." autocomplete="off" />
           </label>
           <div class="sheet-btn-row">
             <button class="primary-btn" id="btn-save-pat" type="button">保存 Token</button>
-            <button class="secondary-btn" id="btn-trigger-actions" type="button">立即触发云端 Actions</button>
+            <button class="secondary-btn" id="btn-trigger-actions" type="button" hidden>立即云端全量抓取</button>
           </div>
-          <p class="tiny-note" id="actions-dispatch-status">安全说明：Token 仅保存在您 iPhone 本地 localStorage，绝不上传至任何第三方服务器。</p>
+          <div class="danger-row" id="pat-clear-wrap" hidden>
+            <button class="danger-link-btn" id="btn-clear-pat" type="button">清除本机已保存的 Token</button>
+          </div>
+          <p class="tiny-note" id="actions-dispatch-status">安全说明：Token 仅保存在您设备本地，绝不上传第三方。</p>
         </div>
-        <div class="sync-explain-card">
-          <h4>添加到 iPhone 主屏幕指南</h4>
-          <p>在 iPhone Safari 中点击底部「分享」图标 → 选择「添加到主屏幕」，即可获得全屏原生 App 体验与离线缓存。</p>
+        <div class="sync-explain-card" id="pwa-install-guide">
+          <h4>添加到 iPhone 主屏幕</h4>
+          <p>在 Safari 底部点击「分享」图标 → 选择「添加到主屏幕」，即可像原生 App 一样全屏秒开。</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Banner -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Toast Banner (with optional Undo action button) -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button class="toast-action" id="toast-action" type="button" hidden>撤销</button>
+  </div>
 
   <script src="./data/snapshot.js"></script>
   <script src="./js/engine.js"></script>

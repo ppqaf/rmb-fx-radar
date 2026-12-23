@@ -479,14 +479,14 @@ window.FXEngine = (function () {
     const scissor = thermo.scissor;
 
     if (role === 'personal') {
-      const isOverheat = rert > 72 || pit >= 55;
-      const isCold = rert < 35 || pit <= -55;
+      const isOverheat = rert > 75 || pit >= 55;
+      const isCold = rert < 42 || pit <= -55;
       return {
         headline: isOverheat
-          ? '当前处于升值过热/刹车带：严禁追涨杀跌，逢汇价低位可分批满足刚需换汇'
+          ? '升值过热/刹车带：严禁追涨杀跌，有刚需换汇可分批落袋'
           : isCold
-          ? '当前处于极寒/贬值承压区：严防高价追买美元陷阱，人民币核心资产性价比浮现'
-          : '当前处于高位双向均衡区（外部冰点+内部偏暖）：警惕“高息美元陷阱”，以多元对冲取代单边押汇',
+          ? '贬值承压/极寒区：严防高价追买美元，人民币核心资产性价比浮现'
+          : '高位双向均衡区（外部冰点+内部偏暖）：警惕“高息美元陷阱”，以多元对冲取代单边押汇',
         allocations: [
           { name: '中国权益 (A股AI链/高红利+港股)', pct: isCold ? '30–35%' : '25–30%', note: '紧扣AI硬件与高竞争力制造ROE修复，享受“盈利+汇率韧性”双收益。' },
           { name: '黄金资产 (沪金ETF/积存金)', pct: '15–20%', note: '对冲美国40万亿债务信用透支、地缘能源冲击与 +40℃ 剪刀差收敛风险。' },
@@ -649,10 +649,85 @@ window.FXEngine = (function () {
     return `${shortTerm}。${macroPart}`;
   }
 
+  function getDailyVerdict(thermo, quotes) {
+    const r = thermo.rert;
+    const pit = thermo.pit;
+    const spot = quotes?.usd_cny_spot ? quotes.usd_cny_spot.toFixed(2) : '6.71';
+
+    if (r < 25 || pit <= -55) {
+      return {
+        tone: 'danger',
+        tag: '防贬值底线',
+        title: '贬压极寒已逼近政策托底线，切忌恐慌换美元',
+        action: `当前汇价 ${spot} 附近空头赔率恶化，央行随时强力稳盘；家庭无刚需勿追高换汇，出口企业可分批锁定高汇价。`,
+      };
+    }
+    if (r > 75 || pit >= 55) {
+      return {
+        tone: 'warn',
+        tag: '升值减速带',
+        title: '升值过热已触发政策刹车警戒，防短期回调',
+        action: `央行高概率通过外汇存准率或偏弱中间价降温；有留学/出境换汇刚需者可分批换汇，出口结汇可暂缓 2–4 周待回调。`,
+      };
+    }
+    if (r < 42) {
+      return {
+        tone: 'cool',
+        tag: '温和承压',
+        title: '强美元占优、人民币偏弱震荡，注意锁汇纪律',
+        action: `温度已跌破 50℃ 多空线，外部利差压制明显；无刚需不追买高息美元，保持黄金与多资产分散。`,
+      };
+    }
+    if (r <= 58) {
+      return {
+        tone: 'balanced',
+        tag: r >= 50 ? '偏强均衡' : '微弱均衡',
+        title: r >= 50 ? '底盘偏强但上有政策刹车：无刚需暂不换美元' : '多空高位拉锯：按兵不动、静待突破信号',
+        action: `内部结汇托举力强于外部利差压制；留人民币稳健资产+黄金+人民币计价QDII更稳妥。若后续温度跌破 50℃ 再转防御。`,
+      };
+    }
+    return {
+      tone: 'warm',
+      tag: '温和走强',
+      title: '结汇动能占优、人民币稳步偏强，紧盯 +55 刹车线',
+      action: `无刚需勿裸换美元吃表面高息（防汇兑倒亏）；有刚需用汇可按月定投分批换汇，留意 PIT 政策张力变化。`,
+    };
+  }
+
+  function describePit(pit) {
+    if (pit >= 55) return { text: '防升值过热 · 随时踩刹车', cls: 'text-amber' };
+    if (pit >= 20) return { text: '偏稳微防升值（+55触发刹车）', cls: 'text-gold' };
+    if (pit > -20) return { text: '政策中性 · 双向自主波动', cls: 'text-jade' };
+    if (pit > -55) return { text: '温和托底（-55触发强护盘）', cls: 'text-ice' };
+    return { text: '防贬值极限 · 强力托底护盘', cls: 'text-crimson' };
+  }
+
+  function describeScissor(scissor) {
+    if (scissor >= 35) return { text: '历史极高分歧 · 内热外冷紧平衡', cls: 'text-amber' };
+    if (scissor >= 15) return { text: '内强外弱 · 结汇托举占优', cls: 'text-jade' };
+    if (scissor <= -20) return { text: '外暖内冷 · 关注基本面修复', cls: 'text-ice' };
+    return { text: '内外步调基本一致', cls: 'text-jade' };
+  }
+
+  function describeNlp(m) {
+    const s = m?.s_bar ?? 0;
+    const ai = m?.ai_t ?? 0;
+    const sig = m?.sigma_t ?? 0;
+    return {
+      sentimentLabel: s >= 0.12 ? '整体偏利好人民币' : s <= -0.12 ? '整体偏承压' : '多空均衡偏中性',
+      impactLabel: Math.abs(ai) >= 0.6 ? '重大共识冲击' : Math.abs(ai) >= 0.2 ? '中等事件驱动' : '温和常态流',
+      dispersionLabel: sig >= 0.45 ? '观点分歧剧烈' : sig >= 0.25 ? '存在温和分歧' : '市场预期一致',
+    };
+  }
+
   return {
     computeThermometer,
     explainThermometer,
     diagnoseTrends,
+    getDailyVerdict,
+    describePit,
+    describeScissor,
+    describeNlp,
     getCanalNodes,
     RESERVE_STRESS_TIERS,
     DOC_AUDIT_ITEMS,

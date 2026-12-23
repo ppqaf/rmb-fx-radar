@@ -1,8 +1,9 @@
 /* ==========================================================================
-   RMB FX RADAR — Main iPhone PWA Application Controller
-   Handles live JSON snapshots, dual-track one-tap refresh, 5-tab rendering,
-   What-If stress simulator, 6-stage FX RRR chain, news filtering, calculator,
-   and data provenance verification sheets.
+   RMB FX RADAR — Calm, Human-First iPhone PWA Controller
+   Engineered around 8 core UX principles:
+   1. System judges first   2. Hide irrelevant noise   3. Automate silently
+   4. Consistent everywhere 5. Tap responds & reverses 6. Never interrupt
+   7. Easy common / safe destructive   8. Self-explanatory UI
    ========================================================================== */
 
 (function () {
@@ -12,27 +13,35 @@
     dashboard: null,
     news: null,
     activeTab: 'overview',
+    tabScroll: { overview: 0, canal: 0, rrr: 0, news: 0, strategy: 0 },
     activeCanal: 'lake',
     activeChainDir: 'hike',
     activeChainStep: 0,
     activeNewsFilter: 'all',
+    newsExpanded: false,
     activeRole: 'personal',
     activeTrendWindow: '14d',
-    liveOverrides: null,
+    showAllAlerts: false,
+    guideDetailOpen: false,
+    inspectedZone: null,
+    openSections: {
+      factors: false,
+      sandbox: false,
+      backtest: false,
+      audit: false,
+      'rrr-history': false,
+      provenance: false,
+    },
     simMode: false,
+    simThermo: null,
+    activePreset: null,
+    lastSimSnapshot: null, // For 1-tap Undo after resetting simulation
+    lastLiveFetchMs: 0,
+    patClearArmed: false,
   };
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-
-  function showToast(msg, ms = 2600) {
-    const el = $('#toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove('show'), ms);
-  }
 
   function esc(str) {
     return String(str ?? '')
@@ -42,30 +51,59 @@
       .replace(/"/g, '&quot;');
   }
 
+  function showToast(msg, opts = {}) {
+    const el = $('#toast');
+    const msgEl = $('#toast-msg');
+    const actEl = $('#toast-action');
+    if (!el || !msgEl) return;
+
+    msgEl.textContent = msg;
+    if (actEl) {
+      if (opts.actionLabel && typeof opts.onAction === 'function') {
+        actEl.textContent = opts.actionLabel;
+        actEl.hidden = false;
+        actEl.onclick = () => {
+          el.classList.remove('show');
+          opts.onAction();
+        };
+      } else {
+        actEl.hidden = true;
+        actEl.onclick = null;
+      }
+    }
+
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), opts.ms || 2800);
+  }
+
+  // Returns active thermometer consistently everywhere (simulated when simulating, live otherwise)
+  function getActiveThermo() {
+    if (STATE.simMode && STATE.simThermo) return STATE.simThermo;
+    return STATE.dashboard?.thermometer;
+  }
+
   // =========================================================================
-  // 1. INITIALIZATION & DATA LOADING
+  // 1. INITIALIZATION & AUTO-FRESHNESS (Never interrupts user)
   // =========================================================================
 
   async function init() {
     initTheme();
     bindStaticControls();
     registerServiceWorker();
+    syncSettingsUI();
 
-    // Instant 0ms hydration from bundled snapshot.js (works even offline or under strict proxies)
+    // Instant 0ms hydration from bundled snapshot.js
     if (window.__INITIAL_DASHBOARD__ && window.__INITIAL_NEWS__) {
-      STATE.dashboard = structuredClone
-        ? structuredClone(window.__INITIAL_DASHBOARD__)
-        : JSON.parse(JSON.stringify(window.__INITIAL_DASHBOARD__));
-      STATE.news = structuredClone
-        ? structuredClone(window.__INITIAL_NEWS__)
-        : JSON.parse(JSON.stringify(window.__INITIAL_NEWS__));
+      STATE.dashboard = JSON.parse(JSON.stringify(window.__INITIAL_DASHBOARD__));
+      STATE.news = JSON.parse(JSON.stringify(window.__INITIAL_NEWS__));
       syncCalcSpotFromData();
       syncWhatIfSlidersFromLive();
       renderAll();
       updateSyncLabel(`已同步 · ${STATE.dashboard.meta.generated_cst}`, false);
     }
 
-    // Background fresh check from JSON snapshots + live CORS FX APIs
+    // Silent background check for newer JSON snapshot + live CORS FX
     try {
       const bust = `?v=${Date.now()}`;
       const [dashRes, newsRes] = await Promise.all([
@@ -75,21 +113,26 @@
       if (dashRes && newsRes) {
         STATE.dashboard = dashRes;
         STATE.news = newsRes;
+        if (!STATE.simMode) syncWhatIfSlidersFromLive();
         syncCalcSpotFromData();
-        syncWhatIfSlidersFromLive();
-        renderAll();
+        renderAllSafe();
         updateSyncLabel(`云端快照 · ${STATE.dashboard.meta.generated_cst}`, false);
       } else if (!STATE.dashboard) {
         throw new Error('Snapshot unavailable');
       }
       refreshLiveQuotesSilent();
     } catch (err) {
-      console.error(err);
       if (!STATE.dashboard) {
-        updateSyncLabel('数据加载失败，请点击刷新', false);
-        showToast('无法加载初始快照数据，请检查网络后重试');
+        updateSyncLabel('暂未获取到数据，请点刷新', false);
       }
     }
+
+    // Auto-refresh quietly when user returns to the app after > 5 minutes
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - STATE.lastLiveFetchMs > 5 * 60 * 1000) {
+        refreshLiveQuotesSilent();
+      }
+    });
   }
 
   function updateSyncLabel(text, isLoading) {
@@ -100,30 +143,27 @@
   }
 
   // =========================================================================
-  // 2. DUAL-TRACK ONE-TAP LIVE REFRESH (Browser CORS + Optional GH Actions)
+  // 2. DUAL-TRACK LIVE REFRESH (Browser CORS + Optional Cloud Actions)
   // =========================================================================
 
   async function fetchBrowserLiveFX() {
-    // Track 1: Free public CORS-enabled FX APIs (ECB Frankfurter + Open ER API)
     const endpoints = [
       {
-        name: 'Open-ER API',
+        name: 'Open-ER',
         url: 'https://open.er-api.com/v6/latest/USD',
         parse: (j) => ({
           usd_cny: j?.rates?.CNY,
           usd_jpy: j?.rates?.JPY,
           eur_usd: j?.rates?.EUR ? 1 / j.rates.EUR : null,
-          date: j?.time_last_update_utc?.slice(0, 22) || new Date().toISOString().slice(0, 16),
         }),
       },
       {
-        name: 'ECB Frankfurter',
+        name: 'ECB',
         url: 'https://api.frankfurter.app/latest?from=USD&to=CNY,JPY,EUR,HKD',
         parse: (j) => ({
           usd_cny: j?.rates?.CNY,
           usd_jpy: j?.rates?.JPY,
           eur_usd: j?.rates?.EUR ? 1 / j.rates.EUR : null,
-          date: j?.date || new Date().toISOString().slice(0, 10),
         }),
       },
     ];
@@ -140,7 +180,7 @@
           return { ok: true, source: ep.name, ...parsed };
         }
       } catch (_) {
-        // try next fallback
+        // Fallback to next public endpoint
       }
     }
     return { ok: false };
@@ -149,14 +189,14 @@
   async function refreshLiveQuotesSilent() {
     if (!STATE.dashboard) return;
     const live = await fetchBrowserLiveFX();
-    if (!live.ok) return;
-    applyLiveFXToState(live, false);
+    STATE.lastLiveFetchMs = Date.now();
+    if (live.ok) applyLiveFXToState(live);
   }
 
   async function handleOneTapRefresh() {
     const btn = $('#btn-live-refresh');
     if (btn) btn.classList.add('spinning');
-    updateSyncLabel('正在直连公开行情…', true);
+    updateSyncLabel('正在更新实时行情…', true);
 
     try {
       const bust = `?v=${Date.now()}`;
@@ -166,32 +206,30 @@
         fetchBrowserLiveFX(),
       ]);
 
+      STATE.lastLiveFetchMs = Date.now();
       if (dashRes) STATE.dashboard = dashRes;
       if (newsRes) STATE.news = newsRes;
 
       if (live.ok && STATE.dashboard) {
-        applyLiveFXToState(live, true);
-        showToast(`实时刷新成功 (${live.source}) · 温度计已重算`);
+        applyLiveFXToState(live);
+        showToast(`已更新至最新公开行情 (${live.source})`);
       } else if (STATE.dashboard) {
-        renderAll();
-        updateSyncLabel(`已同步快照 · ${STATE.dashboard.meta.generated_cst}`, false);
-        showToast('已同步最新公开快照数据');
+        renderAllSafe();
+        updateSyncLabel(`已同步 · ${STATE.dashboard.meta.generated_cst}`, false);
+        showToast('已同步最新云端公开快照');
       } else {
-        updateSyncLabel('当前网络受限，请稍后重试', false);
-        showToast('实时接口暂不可达，请检查网络');
+        updateSyncLabel('当前网络受限', false);
+        showToast('网络暂不可达，请稍后再试');
       }
-    } catch (e) {
-      updateSyncLabel(
-        STATE.dashboard ? `已同步 · ${STATE.dashboard.meta.generated_cst}` : '网络波动',
-        false
-      );
-      showToast('刷新遇到网络波动，已保留当前数据');
+    } catch (_) {
+      updateSyncLabel(STATE.dashboard ? `已同步 · ${STATE.dashboard.meta.generated_cst}` : '网络波动', false);
+      showToast('遇到网络波动，已保留当前数据');
     } finally {
       if (btn) btn.classList.remove('spinning');
     }
   }
 
-  function applyLiveFXToState(live, notifyLabel) {
+  function applyLiveFXToState(live) {
     const d = STATE.dashboard;
     if (!d) return;
 
@@ -199,14 +237,13 @@
     d.quotes.usdjpy = Number(live.usd_jpy.toFixed(2));
     if (live.eur_usd) d.quotes.eurusd = Number(live.eur_usd.toFixed(4));
 
-    // Recompute basis & model thermometer live
     d.quotes.cnh_cny_bp = Number(((d.quotes.usd_cnh_spot - d.quotes.usd_cny_spot) * 10000).toFixed(1));
     d.model_inputs.usdjpy = d.quotes.usdjpy;
     d.model_inputs.cnh_cny_bp = d.quotes.cnh_cny_bp;
     d.thermometer = window.FXEngine.computeThermometer(d.model_inputs);
 
-    // Keep 1W/2W/MoM/YoY thermometer trends synced to live refreshed reading
-    if (d.thermometer_trends && d.thermometer_trends.daily_14d?.length) {
+    // Keep 1W/2W/MoM/YoY deltas synced with live reading
+    if (d.thermometer_trends?.daily_14d?.length) {
       const tr = d.thermometer_trends;
       const lastPt = tr.daily_14d[tr.daily_14d.length - 1];
       lastPt.rert = d.thermometer.rert;
@@ -223,7 +260,6 @@
       });
     }
 
-    // Update provenance display
     if (d.provenance.usd_cny_spot) {
       d.provenance.usd_cny_spot.value = d.quotes.usd_cny_spot.toFixed(4);
       d.provenance.usd_cny_spot.cutoff = `实时直连 (${live.source})`;
@@ -234,26 +270,36 @@
     }
 
     const nowStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-    const shortSrc = live.source.replace(' API', '');
-    updateSyncLabel(`实时 ${nowStr} · ${shortSrc}`, false);
-    if (!STATE.simMode) {
-      syncWhatIfSlidersFromLive();
-    }
+    updateSyncLabel(`实时 ${nowStr} · ${live.source}`, false);
+
+    // Never interrupt active What-If simulation sliders or active calculator input!
+    if (!STATE.simMode) syncWhatIfSlidersFromLive();
     syncCalcSpotFromData();
-    renderAll();
-    if (notifyLabel) {
-      updateSyncLabel(`实时 ${nowStr} · ${shortSrc}`, false);
-    }
+    renderAllSafe();
+  }
+
+  // Safe re-render that NEVER interrupts focused form inputs or scrolls the user
+  function renderAllSafe() {
+    if (!STATE.dashboard) return;
+    const activeEl = document.activeElement;
+    const isTypingInCalc = activeEl && activeEl.closest && activeEl.closest('#calc-section');
+    renderTicker();
+    renderOverviewTab();
+    renderCanalTab();
+    renderRrrTab();
+    renderNewsTab();
+    renderStrategyTab(!isTypingInCalc);
+  }
+
+  function renderAll() {
+    renderAllSafe();
   }
 
   async function triggerGitHubActions() {
     const pat = (localStorage.getItem('rmb_fx_gh_pat') || '').trim();
     const statusEl = $('#actions-dispatch-status');
-    if (!pat) {
-      showToast('请先输入并保存 GitHub Fine-grained PAT');
-      return;
-    }
-    if (statusEl) statusEl.textContent = '正在请求 GitHub Actions 立即抓取全网官方接口…';
+    if (!pat) return;
+    if (statusEl) statusEl.textContent = '正在唤醒云端抓取全网官方数据…';
     try {
       const resp = await fetch(
         'https://api.github.com/repos/ppqaf/rmb-fx-radar/actions/workflows/update-data.yml/dispatches',
@@ -268,44 +314,32 @@
         }
       );
       if (resp.status === 204) {
-        if (statusEl) statusEl.textContent = '已成功触发云端全量更新！预计 30–50 秒后自动写入最新官方快照，届时点击顶部「刷新」即可查看。';
-        showToast('已唤醒云端 Actions 全量抓取');
+        if (statusEl) statusEl.textContent = '已触发云端全量更新，约 40 秒后自动完成，届时点顶部「刷新」即可查看。';
+        showToast('已触发云端全量抓取');
       } else {
-        const txt = await resp.text();
-        if (statusEl) statusEl.textContent = `触发失败 (HTTP ${resp.status})：请检查 PAT 是否包含 Actions: Write 权限。`;
-        console.warn('Actions dispatch error:', txt);
+        if (statusEl) statusEl.textContent = `触发失败 (HTTP ${resp.status})，请确认 Token 拥有 Actions: Write 权限。`;
       }
     } catch (e) {
-      if (statusEl) statusEl.textContent = `请求异常：${e.message}`;
+      if (statusEl) statusEl.textContent = `网络请求异常：${e.message}`;
     }
   }
 
   // =========================================================================
-  // 3. MASTER RENDER PIPELINE
+  // 3. TOP TICKER STRIP (Unified color semantics: green = RMB strong, red = weak)
   // =========================================================================
-
-  function renderAll() {
-    if (!STATE.dashboard) return;
-    renderTicker();
-    renderOverviewTab();
-    renderCanalTab();
-    renderRrrTab();
-    renderNewsTab();
-    renderStrategyTab();
-  }
 
   function renderTicker() {
     const q = STATE.dashboard.quotes;
     const a = STATE.dashboard.official_anchors;
     const items = [
-      { id: 'usd_cny_parity', name: '中间价', val: q.usd_cny_parity.toFixed(4), chg: `${q.usd_cny_parity_bp >= 0 ? '+' : ''}${q.usd_cny_parity_bp}bp`, cls: q.usd_cny_parity_bp <= 0 ? 'text-jade' : 'text-crimson' },
-      { id: 'usd_cny_spot', name: '在岸CNY', val: q.usd_cny_spot.toFixed(4), chg: `${q.usd_cny_chg_pct >= 0 ? '+' : ''}${q.usd_cny_chg_pct.toFixed(2)}%`, cls: q.usd_cny_chg_pct <= 0 ? 'text-jade' : 'text-crimson' },
-      { id: 'usd_cnh_spot', name: '离岸CNH', val: q.usd_cnh_spot.toFixed(4), chg: `基差${q.cnh_cny_bp >= 0 ? '+' : ''}${q.cnh_cny_bp}bp`, cls: Math.abs(q.cnh_cny_bp) > 250 ? 'text-amber' : 'text-ice' },
-      { id: 'fx_deposit_rrr', name: '外汇存准率', val: `${a.fx_deposit_rrr_pct.toFixed(1)}%`, chg: '2026.11上调', cls: 'text-gold' },
+      { id: 'usd_cny_parity', name: '中间价', val: q.usd_cny_parity.toFixed(4), chg: `${q.usd_cny_parity_bp <= 0 ? '强' : '弱'}${Math.abs(q.usd_cny_parity_bp)}bp`, cls: q.usd_cny_parity_bp <= 0 ? 'text-jade' : 'text-crimson' },
+      { id: 'usd_cny_spot', name: '在岸CNY', val: q.usd_cny_spot.toFixed(4), chg: `${q.usd_cny_chg_pct <= 0 ? '升' : '贬'}${Math.abs(q.usd_cny_chg_pct).toFixed(2)}%`, cls: q.usd_cny_chg_pct <= 0 ? 'text-jade' : 'text-crimson' },
+      { id: 'usd_cnh_spot', name: '离岸CNH', val: q.usd_cnh_spot.toFixed(4), chg: `差${q.cnh_cny_bp >= 0 ? '+' : ''}${q.cnh_cny_bp}bp`, cls: Math.abs(q.cnh_cny_bp) > 250 ? 'text-amber' : 'text-ice' },
+      { id: 'fx_deposit_rrr', name: '外汇存准率', val: `${a.fx_deposit_rrr_pct.toFixed(1)}%`, chg: '11月上调', cls: 'text-gold' },
       { id: 'dxy', name: '美元DXY', val: q.dxy.toFixed(2), chg: `${q.dxy_chg_pct >= 0 ? '+' : ''}${q.dxy_chg_pct.toFixed(2)}%`, cls: q.dxy_chg_pct >= 0 ? 'text-crimson' : 'text-jade' },
-      { id: 'spread10y', name: '中美10Y差', val: `${q.spread10y >= 0 ? '+' : ''}${q.spread10y.toFixed(2)}%`, chg: `美${q.us10y.toFixed(2)}%`, cls: 'text-crimson' },
+      { id: 'spread10y', name: '中美10Y差', val: `${q.spread10y.toFixed(2)}%`, chg: `美${q.us10y.toFixed(2)}%`, cls: 'text-crimson' },
       { id: 'cfets_index', name: 'CFETS', val: q.cfets.toFixed(2), chg: `${q.cfets_chg >= 0 ? '+' : ''}${q.cfets_chg}`, cls: 'text-gold' },
-      { id: 'usdjpy', name: '美日JPY', val: q.usdjpy.toFixed(2), chg: 'BOJ 1.50%', cls: 'text-amber' },
+      { id: 'usdjpy', name: '美日JPY', val: q.usdjpy.toFixed(2), chg: 'BOJ 1.5%', cls: 'text-amber' },
     ];
 
     $('#ticker-track').innerHTML = items
@@ -321,20 +355,40 @@
   }
 
   // =========================================================================
-  // TAB 1: OVERVIEW · THERMOMETER & WHAT-IF SANDBOX
+  // 4. TAB 1: OVERVIEW (Calm, Glanceable, Self-Explanatory)
   // =========================================================================
 
   function renderOverviewTab() {
     const d = STATE.dashboard;
-    const t = d.thermometer;
+    const t = getActiveThermo();
+    if (!t) return;
+
+    // Simulation mode banner visibility (Only appears when simulating!)
+    const simBanner = $('#sim-mode-banner');
+    if (simBanner) simBanner.hidden = !STATE.simMode;
+    const resetBtn = $('#btn-reset-whatif');
+    if (resetBtn) resetBtn.hidden = !STATE.simMode;
 
     // Regime badge
     const rb = $('#regime-badge');
     rb.textContent = t.regime_name;
     rb.className = `regime-badge ${t.regime_code === 'internal_flow' ? 'internal' : 'external'}`;
-    $('#regime-explain').textContent = `${t.regime_desc}（当前180日滚动Beta = ${d.quotes.beta_180d.toFixed(3)}，外部T1权重 ${(t.weights.T1 * 100).toFixed(0)}% / 内部T2权重 ${(t.weights.T2 * 100).toFixed(0)}%）`;
 
-    // Gauges
+    // System Daily Verdict (System judges first!)
+    const v = window.FXEngine.getDailyVerdict(t, d.quotes);
+    const vEl = $('#daily-verdict-banner');
+    if (vEl) {
+      vEl.className = `verdict-banner ${v.tone}`;
+      vEl.innerHTML = `
+        <div class="vb-top">
+          <span class="vb-tag">${STATE.simMode ? '🧪 模拟结论 · ' : '今日结论 · '}${v.tag}</span>
+          <button class="vb-jump" id="btn-jump-calc" type="button">算算换汇划算吗 →</button>
+        </div>
+        <p class="vb-title">${v.title}</p>
+        <p class="vb-action">${v.action}</p>`;
+    }
+
+    // Dual-layer Gauges
     window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color);
     window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit);
 
@@ -342,24 +396,167 @@
     zPill.textContent = t.zone.label;
     zPill.style.color = t.zone.color;
     zPill.style.background = `${t.zone.color}22`;
-    $('#rert-static-compare').textContent = `静态基准权重读数 ${t.rert_static.toFixed(1)}℃`;
+    $('#rert-static-compare').textContent = `静态等权参考 ${t.rert_static.toFixed(1)}℃`;
 
+    // Self-explanatory PIT & Scissor statuses
+    const pitDesc = window.FXEngine.describePit(t.pit);
     $('#pit-readout').textContent = `${t.pit >= 0 ? '+' : ''}${t.pit.toFixed(1)}`;
-    $('#pit-readout').style.color = t.pit >= 55 ? 'var(--amber)' : t.pit <= -55 ? 'var(--crimson)' : 'var(--gold)';
+    $('#pit-readout').className = `mono ${pitDesc.cls}`;
+    $('#pit-status-text').textContent = pitDesc.text;
+    $('#pit-status-text').className = `mini-status ${pitDesc.cls}`;
 
+    const scDesc = window.FXEngine.describeScissor(t.scissor);
     $('#scissor-readout').textContent = `${t.scissor >= 0 ? '+' : ''}${t.scissor.toFixed(1)}℃`;
-    $('#scissor-explain').textContent =
-      t.scissor >= 35
-        ? `极高正剪刀差（T2 内部 ${t.dimensions.T2}℃ vs T1 外部 ${t.dimensions.T1}℃）：内部强结汇硬扛外部冰点利差，紧平衡天平极度敏感。`
-        : `当前内外剪刀差处于常态区间（T2 ${t.dimensions.T2}℃ vs T1 ${t.dimensions.T1}℃）。`;
+    $('#scissor-status-text').textContent = scDesc.text;
+    $('#scissor-status-text').className = `mini-status ${scDesc.cls}`;
+    $('#scissor-explain').textContent = `内部结汇 ${t.dimensions.T2.toFixed(1)}℃ vs 外部利差 ${t.dimensions.T1.toFixed(1)}℃`;
 
+    // Plain-Chinese Readout Guide & Interactive 5-Zone Ruler
     renderThermometerGuide(t);
-    renderRecentTrends(d.thermometer_trends, t);
 
-    // 5 Hard Alert Rules
-    const triggeredCnt = d.alerts.filter((a) => a.triggered).length;
-    $('#alert-summary-chip').textContent = triggeredCnt > 0 ? `${triggeredCnt} 项触发关注` : '全部正常';
-    $('#alert-list').innerHTML = d.alerts
+    // Recent 1W / 2W / MoM / YoY Trends
+    renderRecentTrends(d.thermometer_trends, d.thermometer);
+
+    // Smart Alerts (Show only triggered by default; tap to show all 5, tap again to collapse)
+    renderSmartAlerts(d.alerts);
+
+    // Disclosure A preview pills + 12 factors
+    renderFactorsSection(d, t);
+
+    // Disclosure B What-If output
+    renderWhatIfOutput();
+
+    // Disclosure C Historical Backtest (only draw canvas if visible to avoid blank/wasted work)
+    renderBacktestSection(d, t);
+  }
+
+  function renderThermometerGuide(thermo) {
+    const box = $('#thermo-guide-box');
+    if (!box) return;
+    const g = window.FXEngine.explainThermometer(thermo);
+    const inspectedObj = STATE.inspectedZone
+      ? g.zones.find((z) => z.code === STATE.inspectedZone)
+      : null;
+
+    box.innerHTML = `
+      <div class="guide-head" style="justify-content:space-between;">
+        <span>💡 怎么看当前 ${thermo.rert.toFixed(1)}℃？</span>
+        <button class="text-btn" id="btn-toggle-guide-detail" type="button" style="padding:0;font-size:11.5px;">
+          ${STATE.guideDetailOpen ? '收起详解 ▴' : '展开详解 ▾'}
+        </button>
+      </div>
+      <p class="guide-text" style="margin-bottom:${STATE.guideDetailOpen ? '8px' : '10px'}">
+        <strong>${g.headline}</strong>
+      </p>
+      ${
+        STATE.guideDetailOpen
+          ? `<p class="guide-text">${g.meaning}</p><p class="guide-rule">${g.slideRule}</p>`
+          : ''
+      }
+      <div class="zone-ruler">
+        ${g.zones
+          .map(
+            (z) => `
+          <button class="zone-cell ${thermo.zone.code === z.code ? 'active' : ''} ${STATE.inspectedZone === z.code ? 'inspected' : ''}" data-zone-inspect="${z.code}" type="button">
+            <div class="zc-bar" style="background:${z.color}"></div>
+            <span class="zc-deg">${z.range}</span>
+            <strong style="color:${z.color}">${z.name}</strong>
+          </button>`
+          )
+          .join('')}
+      </div>
+      ${
+        inspectedObj
+          ? `<div class="zone-inspect-note">
+               <span><strong style="color:${inspectedObj.color}">${inspectedObj.range} ${inspectedObj.name}：</strong>${inspectedObj.desc}</span>
+               <button class="text-btn" data-zone-inspect="${inspectedObj.code}" type="button" style="padding:0 4px;">收起</button>
+             </div>`
+          : ''
+      }`;
+  }
+
+  function renderRecentTrends(trends, thermo) {
+    const grid = $('#trend-kpi-grid');
+    if (!grid || !trends) return;
+
+    const cards = [
+      { key: 'w1',  title: '近1周变化',       subPrefix: `较 ${trends.w1?.base_date?.slice(5) || '--'}` },
+      { key: 'w2',  title: '近2周变化',       subPrefix: `较 ${trends.w2?.base_date?.slice(5) || '--'}` },
+      { key: 'mom', title: '环比 (较上月)',    subPrefix: `较 ${trends.mom?.base_date || '2026-11'}` },
+      { key: 'yoy', title: '同比 (较去年同期)', subPrefix: `较 ${trends.yoy?.base_date || '2025-12'}` },
+    ];
+
+    grid.innerHTML = cards
+      .map((c) => {
+        const it = trends[c.key];
+        if (!it) return '';
+        const d = it.delta_rert;
+        const badgeCls = d > 0.3 ? 'up' : d < -0.3 ? 'down' : 'flat';
+        const badgeTxt = d > 0.3 ? '升温偏强' : d < -0.3 ? '降温承压' : '高位持平';
+        const deltaCol = d > 0.3 ? 'text-jade' : d < -0.3 ? 'text-crimson' : 'text-ice';
+        const fxTxt =
+          it.rmb_chg_pct >= 0
+            ? `人民币升 +${it.rmb_chg_pct.toFixed(2)}%`
+            : `人民币调 ${it.rmb_chg_pct.toFixed(2)}%`;
+        return `
+        <div class="trend-kpi-card">
+          <div class="tk-top">
+            <span class="tk-title">${c.title}</span>
+            <span class="tk-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="tk-delta ${deltaCol}">${d >= 0 ? '+' : ''}${d.toFixed(1)}℃</div>
+          <div class="tk-meta">
+            ${c.subPrefix} (${it.base_rert.toFixed(1)}℃→${thermo.rert.toFixed(1)}℃)<br/>
+            汇价 ${it.base_usdcny.toFixed(3)} · ${fxTxt}
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    const chip = $('#trend-direction-chip');
+    if (chip && trends.w2) {
+      const d2 = trends.w2.delta_rert;
+      chip.textContent = d2 <= -1.5 ? '近2周持续降温' : d2 >= 1.5 ? '近2周回暖升温' : '近2周高位横盘';
+    }
+
+    $$('#trend-window-switch .seg-btn').forEach((b) =>
+      b.classList.toggle('active', b.dataset.window === STATE.activeTrendWindow)
+    );
+    const full = trends.daily_14d || [];
+    const slice = STATE.activeTrendWindow === '7d' ? full.slice(-6) : full;
+    window.FXCharts.drawRecentThermoChart($('#canvas-thermo-recent'), slice);
+
+    const vbox = $('#trend-verdict-box');
+    if (vbox) {
+      vbox.innerHTML = `<strong>近期趋势结论：</strong>${window.FXEngine.diagnoseTrends(trends, thermo)}`;
+    }
+  }
+
+  function renderSmartAlerts(alerts) {
+    const triggered = alerts.filter((a) => a.triggered);
+    const toggleBtn = $('#btn-toggle-all-alerts');
+    if (toggleBtn) {
+      toggleBtn.textContent = STATE.showAllAlerts ? '只看告警项 ▴' : `展开全部${alerts.length}条 ▾`;
+      toggleBtn.setAttribute('aria-expanded', String(STATE.showAllAlerts));
+    }
+
+    const listToShow = STATE.showAllAlerts ? alerts : triggered;
+    if (!STATE.showAllAlerts && triggered.length === 0) {
+      $('#alert-list').innerHTML = `
+        <div class="alert-row ok">
+          <div class="alert-left">
+            <span class="alert-dot"></span>
+            <div class="alert-text">
+              <strong>全部 5 项拐点指标均在安全区</strong>
+              <small>未触发中间价异常、离岸抽水或政策极值警报</small>
+            </div>
+          </div>
+          <span class="alert-val text-jade">安全</span>
+        </div>`;
+      return;
+    }
+
+    $('#alert-list').innerHTML = listToShow
       .map(
         (a) => `
       <div class="alert-row ${a.severity}">
@@ -374,8 +571,19 @@
       </div>`
       )
       .join('');
+  }
 
-    // 4-Dimension Bars
+  function renderFactorsSection(d, t) {
+    // Compact preview pills always visible even when drawer is collapsed!
+    const preview = $('#factors-preview-pills');
+    if (preview) {
+      preview.innerHTML = `
+        <span class="dt-pill" style="color:var(--ice)">外部 ${t.dimensions.T1.toFixed(0)}°</span>
+        <span class="dt-pill" style="color:var(--jade)">结汇 ${t.dimensions.T2.toFixed(0)}°</span>
+        <span class="dt-pill" style="color:var(--gold)">政策 ${t.dimensions.T3.toFixed(0)}°</span>
+        <span class="dt-pill" style="color:var(--amber)">情绪 ${t.dimensions.T4.toFixed(0)}°</span>`;
+    }
+
     const dimMeta = [
       { k: 'T1', name: 'T1 外部宏观与利差', col: 'var(--ice)' },
       { k: 'T2', name: 'T2 跨境资金与收支', col: 'var(--jade)' },
@@ -403,18 +611,17 @@
       })
       .join('');
 
-    // 12 Tappable Provenance Factor Cards
     const q = d.quotes;
     const a = d.official_anchors;
     const factors = [
-      { prov: 'dxy', name: '美元指数 DXY', val: q.dxy.toFixed(2), sub: `T1 · 外部强美元` },
+      { prov: 'dxy', name: '美元指数 DXY', val: q.dxy.toFixed(2), sub: 'T1 · 外部强美元' },
       { prov: 'spread10y', name: '中美10Y利差', val: `${q.spread10y.toFixed(2)}%`, sub: `中${q.cn10y.toFixed(2)}% / 美${q.us10y.toFixed(2)}%` },
       { prov: 'usdjpy', name: '美元/日元', val: q.usdjpy.toFixed(2), sub: `BOJ ${a.boj_rate} · 亚洲比价` },
-      { prov: 'fx_settlement', name: '银行月度结售汇', val: `+${a.fx_settlement_monthly_usd_bn}亿`, sub: `1–11月累计 +5,023亿` },
-      { prov: 'fx_settlement', name: '结汇率−售汇率', val: `+${a.settle_minus_sales_pct.toFixed(1)}pct`, sub: `结汇63.1% vs 售汇61.1%` },
+      { prov: 'fx_settlement', name: '银行月度结售汇', val: `+${a.fx_settlement_monthly_usd_bn}亿`, sub: '1–11月累计 +5,023亿' },
+      { prov: 'fx_settlement', name: '结汇率−售汇率', val: `+${a.settle_minus_sales_pct.toFixed(1)}pct`, sub: '结汇63.1% vs 售汇61.1%' },
       { prov: 'usd_cny_parity', name: '中间价官方定盘', val: q.usd_cny_parity.toFixed(4), sub: `影子偏离 ${d.model_inputs.fixing_dev >= 0 ? '+' : ''}${d.model_inputs.fixing_dev}bp` },
       { prov: 'usd_cnh_spot', name: '离在岸基差', val: `${q.cnh_cny_bp >= 0 ? '+' : ''}${q.cnh_cny_bp}bp`, sub: `CNH ${q.usd_cnh_spot.toFixed(4)}` },
-      { prov: 'cnh_hibor', name: 'CNH HIBOR', val: `${q.hibor_on.toFixed(2)}% / ${q.hibor_3m.toFixed(2)}%`, sub: `隔夜 / 3M (TMA定盘)` },
+      { prov: 'cnh_hibor', name: 'CNH HIBOR', val: `${q.hibor_on.toFixed(2)}% / ${q.hibor_3m.toFixed(2)}%`, sub: '隔夜 / 3M (TMA定盘)' },
       { prov: 'hk_cny_deposits', name: '香港人民币存款', val: `${q.hk_cny_dep_yi.toLocaleString()}亿`, sub: `同比 ${q.hk_cny_dep_yoy >= 0 ? '+' : ''}${q.hk_cny_dep_yoy}% (HKMA)` },
       { prov: 'cfets_index', name: 'CFETS 篮子指数', val: q.cfets.toFixed(2), sub: `BIS ${q.bis_index} · SDR ${q.sdr_index}` },
       { prov: 'fx_deposit_rrr', name: '外汇存款准备金率', val: `${a.fx_deposit_rrr_pct.toFixed(1)}%`, sub: `1Y掉期 ${a.swap_1y_pips}pips` },
@@ -431,24 +638,31 @@
       </button>`
       )
       .join('');
+  }
 
-    // Historical Backtest Chart & Key Inflection Milestones
-    window.FXCharts.drawBacktestChart($('#canvas-backtest'), d.backtest_14);
+  function renderBacktestSection(d, t) {
+    if (STATE.openSections.backtest) {
+      window.FXCharts.drawBacktestChart($('#canvas-backtest'), d.backtest_14);
+    }
     const keyMarks = d.backtest_14.filter((r) => r.event.includes('★') || r.date === '2026-12');
     $('#milestone-list').innerHTML = keyMarks
       .map(
         (m) => `
       <div class="milestone-item">
-        <div>
-          <strong class="mono text-gold">${m.date}</strong> · ${esc(m.event)}
-        </div>
+        <div><strong class="mono text-gold">${m.date}</strong> · ${esc(m.event)}</div>
         <span class="mono" style="white-space:nowrap">RERT ${m.rert}℃ / PIT ${m.pit >= 0 ? '+' : ''}${m.pit}</span>
       </div>`
       )
       .join('');
-
-    renderWhatIfOutput();
+    const regEx = $('#regime-explain');
+    if (regEx) {
+      regEx.textContent = `${t.regime_desc}（当前180日滚动Beta = ${d.quotes.beta_180d.toFixed(3)}，外部T1权重 ${(t.weights.T1 * 100).toFixed(0)}% / 内部T2权重 ${(t.weights.T2 * 100).toFixed(0)}%）`;
+    }
   }
+
+  // =========================================================================
+  // WHAT-IF SANDBOX (Consistent everywhere + Tap-again-to-undo + Safe Undo toast)
+  // =========================================================================
 
   function syncWhatIfSlidersFromLive() {
     if (!STATE.dashboard) return;
@@ -459,7 +673,20 @@
     $('#sim-dev').value = inp.fixing_dev;
     $('#sim-cfets').value = inp.cfets;
     STATE.simMode = false;
+    STATE.simThermo = null;
+    STATE.activePreset = null;
+    $$('#whatif-presets .preset-chip').forEach((b) => b.classList.remove('active'));
     updateWhatIfLabels();
+  }
+
+  function readSimSliderParams() {
+    return {
+      dxy: Number($('#sim-dxy').value),
+      spread10y: Number($('#sim-spread').value),
+      fx_settle: Number($('#sim-settle').value),
+      fixing_dev: Number($('#sim-dev').value),
+      cfets: Number($('#sim-cfets').value),
+    };
   }
 
   function updateWhatIfLabels() {
@@ -476,57 +703,89 @@
     if (!STATE.dashboard) return;
     updateWhatIfLabels();
     const base = { ...STATE.dashboard.model_inputs };
-    const simSettle = Number($('#sim-settle').value);
+    const p = readSimSliderParams();
     const simInput = {
       ...base,
-      dxy: Number($('#sim-dxy').value),
-      spread10y: Number($('#sim-spread').value),
-      fx_settle: simSettle,
-      avg_3m_settlement: simSettle,
-      fixing_dev: Number($('#sim-dev').value),
-      cfets: Number($('#sim-cfets').value),
-      settle_gap: simSettle >= 500 ? 4.5 : simSettle <= 0 ? -5.0 : base.settle_gap,
-      beta_180d: simSettle < 100 ? 0.55 : base.beta_180d,
+      dxy: p.dxy,
+      spread10y: p.spread10y,
+      fx_settle: p.fx_settle,
+      avg_3m_settlement: p.fx_settle,
+      fixing_dev: p.fixing_dev,
+      cfets: p.cfets,
+      settle_gap: p.fx_settle >= 500 ? 4.5 : p.fx_settle <= 0 ? -5.0 : base.settle_gap,
+      beta_180d: p.fx_settle < 100 ? 0.55 : base.beta_180d,
     };
 
     const res = window.FXEngine.computeThermometer(simInput);
-
-    // Update top gauges live when user is actively sliding in sandbox!
     if (STATE.simMode) {
-      window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), res.rert, res.zone.color);
-      window.FXCharts.drawPitBar($('#canvas-pit-bar'), res.pit);
+      STATE.simThermo = res;
     }
 
     let policyHint = '央行维持常态离岸央票与双向弹性中间价，无需动用强硬工具。';
     if (res.pit >= 55) {
-      policyHint = '⚠️ 触发防升值“踩刹车”红线：高概率下调跨境融资参数（1.75→1.50）、续调外汇存准率（6%→8%）并连续定出偏弱中间价！';
+      policyHint = '⚠️ 触发防升值“踩刹车”红线：高概率下调跨境融资参数（1.75→1.50）、续调外汇存准率（6%→8%）并定出偏弱中间价。';
     } else if (res.pit <= -55 || res.rert < 25) {
-      policyHint = '🚨 触发防贬值托底红线：高概率重启 20% 远期售汇风险准备金率、下调外汇存准率（6%→4%）、香港高息发央票抽水托底！';
+      policyHint = '🚨 触发防贬值托底红线：高概率重启 20% 远期售汇风险准备金率、下调外汇存准率（6%→4%）并香港高息发央票托底。';
     }
 
     $('#sim-output-box').innerHTML = `
       <div class="sim-metrics-row">
         <div class="sim-kpi">
-          <span>推演 RERT 温度</span>
+          <span>推演温度</span>
           <strong style="color:${res.zone.color}">${res.rert.toFixed(1)}℃</strong>
         </div>
         <div class="sim-kpi">
-          <span>推演 PIT 张力</span>
+          <span>推演 PIT</span>
           <strong style="color:${res.pit >= 55 ? 'var(--amber)' : res.pit <= -55 ? 'var(--crimson)' : 'var(--gold)'}">${res.pit >= 0 ? '+' : ''}${res.pit.toFixed(1)}</strong>
         </div>
         <div class="sim-kpi">
-          <span>内外剪刀差</span>
+          <span>内外分歧</span>
           <strong class="text-amber">${res.scissor >= 0 ? '+' : ''}${res.scissor.toFixed(1)}℃</strong>
         </div>
       </div>
       <p class="sim-verdict">
-        <strong>体制判定：${res.regime_name}</strong> · ${res.zone.label}<br/>
+        <strong>${res.regime_name}</strong> · ${res.zone.label}<br/>
         ${policyHint}
       </p>`;
   }
 
+  function exitSimulationWithUndo() {
+    if (!STATE.simMode) return;
+    const savedParams = readSimSliderParams();
+    const savedPreset = STATE.activePreset;
+    syncWhatIfSlidersFromLive();
+    renderOverviewTab();
+    renderStrategyTab(false);
+    showToast('已恢复实时数据', {
+      actionLabel: '撤销',
+      ms: 4200,
+      onAction: () => {
+        STATE.activePreset = savedPreset;
+        applyWhatIfParams(savedParams);
+        if (savedPreset) {
+          $$('#whatif-presets .preset-chip').forEach((b) =>
+            b.classList.toggle('active', b.dataset.preset === savedPreset)
+          );
+        }
+      },
+    });
+  }
+
+  function applyWhatIfParams(params) {
+    STATE.simMode = true;
+    $('#sim-dxy').value = params.dxy;
+    $('#sim-spread').value = params.spread10y;
+    $('#sim-settle').value = params.fx_settle;
+    $('#sim-dev').value = params.fixing_dev;
+    $('#sim-cfets').value = params.cfets;
+    renderWhatIfOutput();
+    // Synchronize hero gauge, verdict, guide, and strategy badge so numbers match everywhere!
+    renderOverviewTab();
+    renderStrategyTab(false);
+  }
+
   // =========================================================================
-  // TAB 2: PANAMA CANAL & RESERVE STRESS TEST
+  // 5. TAB 2: PANAMA CANAL & RESERVE STRESS TEST
   // =========================================================================
 
   function renderCanalTab() {
@@ -542,12 +801,9 @@
       <h3>${cur.title}</h3>
       <p>${cur.desc}</p>
       <div class="kv-grid">
-        ${cur.metrics
-          .map((m) => `<div class="kv-box"><span>${m.k}</span><strong>${m.v}</strong></div>`)
-          .join('')}
+        ${cur.metrics.map((m) => `<div class="kv-box"><span>${m.k}</span><strong>${m.v}</strong></div>`).join('')}
       </div>`;
 
-    // 4-Tier Reserve Coverage Bars
     $('#reserve-stress-bars').innerHTML = window.FXEngine.RESERVE_STRESS_TIERS.map(
       (tier) => `
       <div class="stress-row">
@@ -562,27 +818,25 @@
       </div>`
     ).join('');
 
-    // Trilemma China vs Japan 2026
     const q = d.quotes;
     $('#trilemma-compare').innerHTML = `
       <div class="compare-col">
         <h3 class="text-jade">🇨🇳 中国模式：独立货币 + 稳定汇率</h3>
         <ul>
           <li><strong>代价：</strong>资本项目实需管理与宏观审慎堤坝。</li>
-          <li><strong>2026实证：</strong>中美10Y利差深倒挂 ${q.spread10y.toFixed(2)}%，但人民币对美元逆势走强至 ${q.usd_cny_parity.toFixed(3)}，年化波动率压在 2.6%。</li>
-          <li><strong>对手盘结构：</strong>无大规模本国居民无序资本外逃，官方专注调节离岸闸门即可。</li>
+          <li><strong>2026实证：</strong>中美10Y利差深倒挂 ${q.spread10y.toFixed(2)}%，汇价仍稳守 ${q.usd_cny_parity.toFixed(3)}，年化波动率仅 2.6%。</li>
+          <li><strong>对手盘：</strong>无大规模本国居民无序资本外逃，专注调节离岸闸门即可。</li>
         </ul>
       </div>
       <div class="compare-col">
         <h3 class="text-crimson">🇯🇵 日本模式：独立货币 + 资本自由</h3>
         <ul>
-          <li><strong>代价：</strong>汇率大幅度剧烈波动（2012年80→2026年160+）。</li>
-          <li><strong>2026实证：</strong>日银连续加息至 1.50%（31年新高）并曾单日干预 7.98 万亿日元，USD/JPY 仍徘徊 ${q.usdjpy.toFixed(2)}。</li>
-          <li><strong>对手盘结构：</strong>外储不仅要防海外空头，更挡不住本国资金自由流向高息美元套息。</li>
+          <li><strong>代价：</strong>汇率大幅剧烈波动（2012年80→2026年160+）。</li>
+          <li><strong>2026实证：</strong>日银连续加息至 1.50% 且单日干预 7.98 万亿日元，USD/JPY 仍徘徊 ${q.usdjpy.toFixed(2)}。</li>
+          <li><strong>对手盘：</strong>外储挡不住本国资金自由流向高息美元套息。</li>
         </ul>
       </div>`;
 
-    // 6-Item Document Empirical Audit
     $('#audit-list').innerHTML = window.FXEngine.DOC_AUDIT_ITEMS.map(
       (it) => `
       <div class="audit-card">
@@ -596,12 +850,14 @@
   }
 
   // =========================================================================
-  // TAB 3: FX DEPOSIT RRR & 6-STAGE CAUSAL CHAIN REACTION
+  // 6. TAB 3: FX DEPOSIT RRR & 6-STAGE CAUSAL CHAIN REACTION
   // =========================================================================
 
   function renderRrrTab() {
     const d = STATE.dashboard;
-    window.FXCharts.drawRrrHistoryChart($('#canvas-rrr-history'), d.fx_rrr_history);
+    if (STATE.activeTab === 'rrr') {
+      window.FXCharts.drawRrrHistoryChart($('#canvas-rrr-history'), d.fx_rrr_history);
+    }
 
     $('#rrr-timeline').innerHTML = [...d.fx_rrr_history]
       .reverse()
@@ -623,7 +879,6 @@
 
     renderChainReaction();
 
-    // PBOC 6-Tool Toolbox
     $('#toolbox-grid').innerHTML = window.FXEngine.getToolbox(d)
       .map(
         (tb) => `
@@ -649,7 +904,7 @@
       .map(
         (s, i) => `
       <button class="chain-node ${i === STATE.activeChainStep ? 'active' : ''}" data-step="${i}" type="button">
-        <span class="cn-step">${s.step}</span>
+        <span class="cn-step">第 ${i + 1} 级</span>
         <strong>${s.short}</strong>
         <small>${s.sub}</small>
       </button>`
@@ -662,14 +917,12 @@
       <p>${cur.mechanism}</p>
       <p style="color:var(--gold);font-size:12px;">${cur.metrics}</p>
       <div class="asset-impact-grid">
-        ${cur.assets
-          .map((a) => `<div class="asset-chip"><strong>${a.name}</strong><span>${a.impact}</span></div>`)
-          .join('')}
+        ${cur.assets.map((a) => `<div class="asset-chip"><strong>${a.name}</strong><span>${a.impact}</span></div>`).join('')}
       </div>`;
   }
 
   // =========================================================================
-  // TAB 4: GLOBAL AUTHORITATIVE NEWS & PROVENANCE DIRECTORY
+  // 7. TAB 4: GLOBAL AUTHORITATIVE NEWS & PROVENANCE DIRECTORY
   // =========================================================================
 
   function renderNewsTab() {
@@ -678,45 +931,81 @@
     if (!n) return;
 
     const m = n.nlp_metrics;
+    const desc = window.FXEngine.describeNlp(m);
     $('#news-count-chip').textContent = `${n.items.length} 条可核验`;
     $('#nlp-kpi-row').innerHTML = `
       <div class="stat-mini">
-        <span>新闻情绪均值 S̄</span>
-        <strong class="mono ${m.s_bar >= 0 ? 'text-jade' : 'text-crimson'}">${m.s_bar >= 0 ? '+' : ''}${m.s_bar.toFixed(3)}</strong>
+        <span>报道整体情绪</span>
+        <strong class="${m.s_bar >= 0 ? 'text-jade' : 'text-crimson'}">${desc.sentimentLabel}</strong>
       </div>
       <div class="stat-mini">
-        <span>共识影响力 AI_t</span>
-        <strong class="mono text-gold">${m.ai_t >= 0 ? '+' : ''}${m.ai_t.toFixed(2)}</strong>
+        <span>热点共识强度</span>
+        <strong class="text-gold">${desc.impactLabel}</strong>
       </div>
       <div class="stat-mini">
-        <span>市场分歧度 σ_t</span>
-        <strong class="mono text-ice">${m.sigma_t.toFixed(2)}</strong>
+        <span>多空观点分歧</span>
+        <strong class="text-ice">${desc.dispersionLabel}</strong>
       </div>`;
+
+    // Hide filter categories with 0 items (What's not useful right now doesn't appear!)
+    const allCats = [
+      { id: 'all', label: '全部权威流' },
+      { id: 'policy_anchor', label: '关键政策锚' },
+      { id: 'official', label: '央行/官方RSS' },
+      { id: 'media_zh', label: '中文深度' },
+      { id: 'media_en', label: '国际客观报道' },
+      { id: 'gdelt', label: 'GDELT全球流' },
+    ];
+    const visibleCats = allCats.filter(
+      (c) => c.id === 'all' || n.items.some((it) => it.category === c.id)
+    );
+    if (!visibleCats.some((c) => c.id === STATE.activeNewsFilter)) {
+      STATE.activeNewsFilter = 'all';
+    }
+
+    $('#news-filter-row').innerHTML = visibleCats
+      .map((c) => {
+        const cnt = c.id === 'all' ? n.items.length : n.items.filter((x) => x.category === c.id).length;
+        return `<button class="filter-pill ${STATE.activeNewsFilter === c.id ? 'active' : ''}" data-filter="${c.id}" type="button">${c.label} (${cnt})</button>`;
+      })
+      .join('');
 
     const filtered =
       STATE.activeNewsFilter === 'all'
         ? n.items
         : n.items.filter((it) => it.category === STATE.activeNewsFilter);
 
-    $('#news-feed').innerHTML = filtered.length
-      ? filtered
-          .map(
-            (it) => `
-        <article class="news-item">
-          <div class="news-meta">
-            <span class="pol-badge ${it.polarity}">${esc(it.polarity_cn)}</span>
-            <span class="dim-badge">${esc(it.dimension_cn)}</span>
-            <span>${esc(it.source)}</span>
-            <span>· ${esc(it.published)}</span>
-          </div>
-          <a class="news-title" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a>
-          <p class="news-dissection"><strong>传导拆解：</strong>${esc(it.dissection)}</p>
-        </article>`
-          )
-          .join('')
-      : '<p class="section-lead">当前筛选分类暂无最新条目，请切换「全部权威流」查看。</p>';
+    const limit = STATE.newsExpanded ? filtered.length : 8;
+    const visibleItems = filtered.slice(0, limit);
 
-    // Provenance Directory
+    $('#news-feed').innerHTML = visibleItems
+      .map(
+        (it) => `
+      <article class="news-item">
+        <div class="news-meta">
+          <span class="pol-badge ${it.polarity}">${esc(it.polarity_cn)}</span>
+          <span class="dim-badge">${esc(it.dimension_cn)}</span>
+          <span>${esc(it.source)}</span>
+          <span>· ${esc(it.published)}</span>
+        </div>
+        <a class="news-title" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)} ↗</a>
+        <p class="news-dissection"><strong>影响拆解：</strong>${esc(it.dissection)}</p>
+      </article>`
+      )
+      .join('');
+
+    const moreBtn = $('#btn-news-more');
+    if (moreBtn) {
+      if (filtered.length > 8) {
+        moreBtn.hidden = false;
+        moreBtn.textContent = STATE.newsExpanded
+          ? '收起多余报道 ▴'
+          : `展开其余 ${filtered.length - 8} 条报道 ▾`;
+      } else {
+        moreBtn.hidden = true;
+      }
+    }
+
     $('#provenance-directory').innerHTML = Object.values(d.provenance)
       .map(
         (p) => `
@@ -725,11 +1014,11 @@
           <strong>${esc(p.label)}</strong>
           <span class="mono">${esc(p.value)}</span>
         </div>
-        <div class="prov-row-meta">${esc(p.agency)} · 截点：${esc(p.cutoff)} · 模式：${esc(p.mode)}</div>
+        <div class="prov-row-meta">${esc(p.agency)} · 截点：${esc(p.cutoff)} · ${esc(p.mode)}</div>
         <p class="prov-row-note">${esc(p.note)}</p>
         <div class="prov-links">
-          <a href="${esc(p.verify_url)}" target="_blank" rel="noopener">打开官方核验页 ↗</a>
-          <a href="${esc(p.endpoint)}" target="_blank" rel="noopener">查看原始数据端点 ↗</a>
+          <a href="${esc(p.verify_url)}" target="_blank" rel="noopener">官网查证 ↗</a>
+          <a href="${esc(p.endpoint)}" target="_blank" rel="noopener">原始接口 ↗</a>
         </div>
       </div>`
       )
@@ -737,14 +1026,14 @@
   }
 
   // =========================================================================
-  // TAB 5: 2027 SCENARIOS, PLAYBOOK & BREAKEVEN CALCULATOR
+  // 8. TAB 5: CALCULATOR, PLAYBOOK & 2027 SCENARIOS
   // =========================================================================
 
-  function renderStrategyTab() {
-    const t = STATE.dashboard.thermometer;
-    $('#strategy-temp-badge').textContent = `当前 ${t.rert.toFixed(1)}℃`;
+  function renderStrategyTab(updateCalc = true) {
+    const t = getActiveThermo();
+    if (!t) return;
+    $('#strategy-temp-badge').textContent = `${STATE.simMode ? '模拟 ' : '当前 '}${t.rert.toFixed(1)}℃`;
 
-    // 2027 Scenarios
     $('#scenario-stack').innerHTML = window.FXEngine.SCENARIOS_2027.map(
       (sc) => `
       <div class="scenario-card">
@@ -759,11 +1048,10 @@
           <span>PIT ${sc.pit}</span>
         </div>
         <p>${sc.detail}</p>
-        <button class="preset-chip" data-import-scenario="${sc.id}" type="button">一键导入总览沙盘推演 →</button>
+        <button class="preset-chip" data-import-scenario="${sc.id}" type="button">一键导入总览沙盘演练 →</button>
       </div>`
     ).join('');
 
-    // Role Playbook
     $$('#role-switch .seg-btn').forEach((b) =>
       b.classList.toggle('active', b.dataset.role === STATE.activeRole)
     );
@@ -787,9 +1075,8 @@
         ${pb.bullets.map((b) => `<li>${b}</li>`).join('')}
       </ul>`;
 
-    renderCalculator();
+    if (updateCalc) renderCalculator();
 
-    // Five Hard Risk Redlines
     $('#risk-list').innerHTML = window.FXEngine.RISK_REDLINES.map(
       (r) => `
       <div class="risk-item">
@@ -816,46 +1103,54 @@
     const targetSpot = parseFloat($('#calc-target')?.value) || 6.55;
 
     const r = window.FXEngine.calcFxBreakeven({
-      amountWan,
-      spot,
-      usdRatePct,
-      rmbRatePct,
-      spreadCostPct,
-      targetSpot,
+      amountWan, spot, usdRatePct, rmbRatePct, spreadCostPct, targetSpot,
     });
 
-    const verdictCls = r.diffRmb >= 0 ? 'text-jade' : 'text-crimson';
-    const verdictText =
-      r.diffRmb >= 0
-        ? `若1年后汇率为 ${targetSpot.toFixed(2)}，换汇存美元较留人民币多赚 ¥${r.diffRmb.toLocaleString()}。`
-        : `警示：若1年后人民币升至 ${targetSpot.toFixed(2)}，换汇存美元反而比留人民币少赚（或亏损）¥${Math.abs(r.diffRmb).toLocaleString()}！`;
+    const isWorthIt = r.diffRmb >= 0;
+    const badgeHtml = isWorthIt
+      ? `<span class="calc-verdict-badge good">✓ 按 ${targetSpot.toFixed(2)} 测算：换美元更划算（多赚 ¥${r.diffRmb.toLocaleString()}）</span>`
+      : `<span class="calc-verdict-badge bad">✕ 按 ${targetSpot.toFixed(2)} 测算：换美元不划算（少赚 ¥${Math.abs(r.diffRmb).toLocaleString()}）</span>`;
 
     $('#calc-result-box').innerHTML = `
+      ${badgeHtml}
       <div class="calc-summary-grid">
         <div class="calc-kpi">
           <span>盈亏平衡汇率红线</span>
           <strong class="text-gold">${r.breakevenSpot.toFixed(4)}</strong>
         </div>
         <div class="calc-kpi">
-          <span>可承受人民币最大升幅</span>
+          <span>能承受人民币最大升幅</span>
           <strong class="text-amber">${r.maxAppreciationPct.toFixed(2)}% (${r.maxAppreciationPips}bp)</strong>
         </div>
         <div class="calc-kpi">
-          <span>留人民币1年收益</span>
+          <span>留人民币 1 年收益</span>
           <strong class="text-jade">+¥${r.rmbGain.toLocaleString()}</strong>
         </div>
         <div class="calc-kpi">
-          <span>换美元折回人民币净盈亏</span>
+          <span>换美元折回净盈亏</span>
           <strong class="${r.usdNetGain >= 0 ? 'text-jade' : 'text-crimson'}">${r.usdNetGain >= 0 ? '+' : ''}¥${r.usdNetGain.toLocaleString()}</strong>
         </div>
       </div>
-      <p class="sim-verdict ${verdictCls}" style="font-weight:600">${verdictText}</p>
-      <p class="tiny-note">盈亏平衡含义：只要1年后 USD/CNY 跌破 <strong>${r.breakevenSpot.toFixed(4)}</strong>（即人民币升值超过 ${r.maxAppreciationPct.toFixed(2)}%），表面高出的美元利差将被汇兑损失与双向点差彻底吞噬。</p>`;
+      <p class="tiny-note" style="margin-top:0 !important;">只要 1 年后 USD/CNY 跌破 <strong>${r.breakevenSpot.toFixed(4)}</strong>（人民币升值超过 ${r.maxAppreciationPct.toFixed(2)}%），高出的美元利差就会被汇兑损失与双向点差彻底吃光。</p>`;
   }
 
   // =========================================================================
-  // 4. PROVENANCE MODAL, THEME, NAVIGATION & EVENTS
+  // 9. DISCLOSURES, MODALS, NAVIGATION, THEME & SAFE CONTROLS
   // =========================================================================
+
+  function toggleSection(name, forceOpen = null) {
+    const next = forceOpen !== null ? forceOpen : !STATE.openSections[name];
+    STATE.openSections[name] = next;
+    const body = $(`#body-${name}`);
+    const trig = document.querySelector(`[data-toggle-section="${name}"]`);
+    if (body) body.hidden = !next;
+    if (trig) trig.setAttribute('aria-expanded', String(next));
+
+    // Redraw canvas charts cleanly when their disclosure opens
+    if (next && name === 'backtest' && STATE.dashboard) {
+      window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
+    }
+  }
 
   function openProvenanceModal(key) {
     const p = STATE.dashboard?.provenance?.[key];
@@ -870,135 +1165,83 @@
         <div class="prov-row-meta" style="margin-top:6px">
           来源机构：<strong>${esc(p.agency)}</strong><br/>
           数据截点：${esc(p.cutoff)}<br/>
-          更新模式：${esc(p.mode)}
+          更新方式：${esc(p.mode)}
         </div>
         <p style="margin-top:8px">${esc(p.note)}</p>
         <div class="sheet-btn-row" style="margin-top:12px">
-          <a class="primary-btn" style="text-align:center;text-decoration:none" href="${esc(p.verify_url)}" target="_blank" rel="noopener">前往官方页面查证 ↗</a>
-          <a class="secondary-btn" style="text-align:center;text-decoration:none" href="${esc(p.endpoint)}" target="_blank" rel="noopener">原始接口端点 ↗</a>
+          <a class="primary-btn" style="text-align:center;text-decoration:none" href="${esc(p.verify_url)}" target="_blank" rel="noopener">前往官网查证 ↗</a>
+          <a class="secondary-btn" style="text-align:center;text-decoration:none" href="${esc(p.endpoint)}" target="_blank" rel="noopener">原始接口 ↗</a>
         </div>
       </div>`;
     $('#provenance-modal').hidden = false;
   }
 
+  function syncSettingsUI() {
+    const hasPat = Boolean((localStorage.getItem('rmb_fx_gh_pat') || '').trim());
+    const trigBtn = $('#btn-trigger-actions');
+    const clearWrap = $('#pat-clear-wrap');
+    const clearBtn = $('#btn-clear-pat');
+    if (trigBtn) trigBtn.hidden = !hasPat;
+    if (clearWrap) clearWrap.hidden = !hasPat;
+    if (clearBtn) {
+      STATE.patClearArmed = false;
+      clearBtn.classList.remove('confirming');
+      clearBtn.textContent = '清除本机已保存的 Token';
+    }
+
+    // Hide "Add to iPhone Home Screen" guide if already running as installed standalone PWA
+    const isStandalone =
+      window.navigator.standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
+    const pwaGuide = $('#pwa-install-guide');
+    if (pwaGuide) pwaGuide.hidden = isStandalone;
+  }
+
   function switchTab(target) {
+    // Native iOS behavior: re-tapping the active tab smoothly scrolls to top; switching tabs restores each tab's scroll!
+    if (STATE.activeTab === target) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    STATE.tabScroll[STATE.activeTab] = window.scrollY;
     STATE.activeTab = target;
     $$('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.tab === target));
     $$('.bottom-nav .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.target === target));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    // Redraw charts after becoming visible to ensure crisp layout
+    window.scrollTo({ top: STATE.tabScroll[target] || 0, behavior: 'instant' });
+
     if (STATE.dashboard) {
       if (target === 'overview') {
-        const t = STATE.dashboard.thermometer;
+        const t = getActiveThermo();
         window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color);
         window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit);
-        renderRecentTrends(STATE.dashboard.thermometer_trends, t);
-        window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
+        renderRecentTrends(STATE.dashboard.thermometer_trends, STATE.dashboard.thermometer);
+        if (STATE.openSections.backtest) {
+          window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
+        }
       } else if (target === 'rrr') {
         window.FXCharts.drawRrrHistoryChart($('#canvas-rrr-history'), STATE.dashboard.fx_rrr_history);
       }
     }
   }
 
-  function renderThermometerGuide(thermo) {
-    const box = $('#thermo-guide-box');
-    if (!box) return;
-    const g = window.FXEngine.explainThermometer(thermo);
-    box.innerHTML = `
-      <div class="guide-head">💡 温度计白话解读</div>
-      <p class="guide-text"><strong>${g.headline}</strong><br/>${g.meaning}</p>
-      <p class="guide-rule">${g.slideRule}</p>
-      <div class="zone-ruler">
-        ${g.zones
-          .map(
-            (z) => `
-          <div class="zone-cell ${thermo.zone.code === z.code ? 'active' : ''}" title="${z.desc}">
-            <div class="zc-bar" style="background:${z.color}"></div>
-            <span class="zc-deg">${z.range}</span>
-            <strong style="color:${z.color}">${z.name}</strong>
-          </div>`
-          )
-          .join('')}
-      </div>`;
-  }
-
-  function renderRecentTrends(trends, thermo) {
-    const grid = $('#trend-kpi-grid');
-    if (!grid || !trends) return;
-
-    const cards = [
-      { key: 'w1',  title: '近1周变化',       subPrefix: `较 ${trends.w1?.base_date?.slice(5) || '--'}` },
-      { key: 'w2',  title: '近2周变化',       subPrefix: `较 ${trends.w2?.base_date?.slice(5) || '--'}` },
-      { key: 'mom', title: '环比 (较上月)',    subPrefix: `较 ${trends.mom?.base_date || '2026-11'}` },
-      { key: 'yoy', title: '同比 (较去年同期)', subPrefix: `较 ${trends.yoy?.base_date || '2025-12'}` },
-    ];
-
-    grid.innerHTML = cards
-      .map((c) => {
-        const it = trends[c.key];
-        if (!it) return '';
-        const d = it.delta_rert;
-        const badgeCls = d > 0.3 ? 'up' : d < -0.3 ? 'down' : 'flat';
-        const badgeTxt = d > 0.3 ? '升温偏强' : d < -0.3 ? '降温承压' : '高位持平';
-        const deltaCol = d > 0.3 ? 'text-jade' : d < -0.3 ? 'text-crimson' : 'text-ice';
-        const fxTxt =
-          it.rmb_chg_pct >= 0
-            ? `人民币升 ${it.rmb_chg_pct.toFixed(2)}%`
-            : `人民币调 ${it.rmb_chg_pct.toFixed(2)}%`;
-        return `
-        <div class="trend-kpi-card">
-          <div class="tk-top">
-            <span class="tk-title">${c.title}</span>
-            <span class="tk-badge ${badgeCls}">${badgeTxt}</span>
-          </div>
-          <div class="tk-delta ${deltaCol}">${d >= 0 ? '+' : ''}${d.toFixed(1)}℃</div>
-          <div class="tk-meta">
-            ${c.subPrefix} (${it.base_rert.toFixed(1)}℃→${thermo.rert.toFixed(1)}℃)<br/>
-            汇价 ${it.base_usdcny.toFixed(3)} · ${fxTxt}
-          </div>
-        </div>`;
-      })
-      .join('');
-
-    // Chip summary
-    const chip = $('#trend-direction-chip');
-    if (chip && trends.w2) {
-      const d2 = trends.w2.delta_rert;
-      chip.textContent = d2 <= -1.5 ? '近2周持续降温' : d2 >= 1.5 ? '近2周回暖升温' : '近2周高位横盘';
-    }
-
-    // Window toggle buttons & chart
-    $$('#trend-window-switch .seg-btn').forEach((b) =>
-      b.classList.toggle('active', b.dataset.window === STATE.activeTrendWindow)
-    );
-    const full = trends.daily_14d || [];
-    const slice = STATE.activeTrendWindow === '7d' ? full.slice(-6) : full;
-    window.FXCharts.drawRecentThermoChart($('#canvas-thermo-recent'), slice);
-
-    // Trend verdict
-    const vbox = $('#trend-verdict-box');
-    if (vbox) {
-      vbox.innerHTML = `<strong>近期趋势研判：</strong>${window.FXEngine.diagnoseTrends(trends, thermo)}`;
-    }
-  }
-
   function initTheme() {
-    const saved = localStorage.getItem('rmb_fx_theme') || 'dark';
-    applyTheme(saved);
+    // Auto-follow iPhone system Light/Dark mode when user hasn't manually overridden!
+    const saved = localStorage.getItem('rmb_fx_theme');
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    applyTheme(saved || (prefersLight ? 'light' : 'dark'), false);
   }
 
-  function applyTheme(mode) {
+  function applyTheme(mode, persist = true) {
     document.documentElement.setAttribute('data-theme', mode);
-    localStorage.setItem('rmb_fx_theme', mode);
+    if (persist) localStorage.setItem('rmb_fx_theme', mode);
     const meta = $('#meta-theme-color');
     if (meta) meta.setAttribute('content', mode === 'light' ? '#f4f1ea' : '#090d14');
-    if (STATE.dashboard) {
-      renderAll();
-    }
+    if (STATE.dashboard) renderAllSafe();
   }
 
   function bindStaticControls() {
-    // Bottom navigation
+    // Bottom nav
     $$('.bottom-nav .nav-item').forEach((btn) =>
       btn.addEventListener('click', () => switchTab(btn.dataset.target))
     );
@@ -1007,28 +1250,63 @@
     $('#btn-live-refresh').addEventListener('click', handleOneTapRefresh);
     $('#btn-theme-toggle').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-      showToast(cur === 'dark' ? '已切换至日间浅色研报模式' : '已切换至暗夜金融终端模式', 1600);
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
     });
     $('#btn-settings').addEventListener('click', () => {
       $('#input-gh-pat').value = localStorage.getItem('rmb_fx_gh_pat') || '';
+      syncSettingsUI();
       $('#settings-modal').hidden = false;
     });
 
-    // Save PAT & Trigger Actions
+    // Sim banner exit button
+    $('#btn-banner-exit-sim').addEventListener('click', exitSimulationWithUndo);
+    $('#btn-reset-whatif').addEventListener('click', exitSimulationWithUndo);
+
+    // Smart Alerts toggle
+    $('#btn-toggle-all-alerts').addEventListener('click', () => {
+      STATE.showAllAlerts = !STATE.showAllAlerts;
+      if (STATE.dashboard) renderSmartAlerts(STATE.dashboard.alerts);
+    });
+
+    // News pagination toggle
+    $('#btn-news-more').addEventListener('click', () => {
+      STATE.newsExpanded = !STATE.newsExpanded;
+      renderNewsTab();
+    });
+
+    // Settings PAT save (never accidentally wipes token on empty input!) & Two-step safe clear
     $('#btn-save-pat').addEventListener('click', () => {
       const v = $('#input-gh-pat').value.trim();
-      if (v) {
-        localStorage.setItem('rmb_fx_gh_pat', v);
-        showToast('GitHub Token 已安全保存在本机浏览器');
-      } else {
-        localStorage.removeItem('rmb_fx_gh_pat');
-        showToast('已清除本机保存的 Token');
+      if (!v) {
+        showToast('请先粘贴 GitHub Token（如需删除请点下方清除按钮）');
+        return;
       }
+      localStorage.setItem('rmb_fx_gh_pat', v);
+      syncSettingsUI();
+      showToast('Token 已安全保存在本机');
     });
     $('#btn-trigger-actions').addEventListener('click', triggerGitHubActions);
+    $('#btn-clear-pat').addEventListener('click', () => {
+      const btn = $('#btn-clear-pat');
+      if (!STATE.patClearArmed) {
+        STATE.patClearArmed = true;
+        btn.classList.add('confirming');
+        btn.textContent = '再按一次确认清除本机 Token';
+        clearTimeout(btn._armTimer);
+        btn._armTimer = setTimeout(() => {
+          STATE.patClearArmed = false;
+          btn.classList.remove('confirming');
+          btn.textContent = '清除本机已保存的 Token';
+        }, 4000);
+        return;
+      }
+      localStorage.removeItem('rmb_fx_gh_pat');
+      $('#input-gh-pat').value = '';
+      syncSettingsUI();
+      showToast('已清除本机保存的 Token');
+    });
 
-    // Modals close
+    // Modals close (button, backdrop, Escape key)
     $$('[data-close-modal]').forEach((btn) =>
       btn.addEventListener('click', () => {
         $(`#${btn.dataset.closeModal}`).hidden = true;
@@ -1039,9 +1317,39 @@
         if (e.target === bg) bg.hidden = true;
       })
     );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        $$('.sheet-backdrop').forEach((bg) => (bg.hidden = true));
+      }
+    });
 
-    // Delegated click for Data Provenance Cards & dynamic controls
+    // Delegated clicks for disclosures, provenance, ruler zones, presets, tabs
     document.body.addEventListener('click', (e) => {
+      const jumpCalc = e.target.closest('#btn-jump-calc');
+      if (jumpCalc) {
+        switchTab('strategy');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const toggleGuideBtn = e.target.closest('#btn-toggle-guide-detail');
+      if (toggleGuideBtn) {
+        STATE.guideDetailOpen = !STATE.guideDetailOpen;
+        renderThermometerGuide(getActiveThermo());
+        return;
+      }
+      const zoneBtn = e.target.closest('[data-zone-inspect]');
+      if (zoneBtn) {
+        const zc = zoneBtn.dataset.zoneInspect;
+        // Tap again collapses!
+        STATE.inspectedZone = STATE.inspectedZone === zc ? null : zc;
+        renderThermometerGuide(getActiveThermo());
+        return;
+      }
+      const discBtn = e.target.closest('[data-toggle-section]');
+      if (discBtn) {
+        toggleSection(discBtn.dataset.toggleSection);
+        return;
+      }
       const provBtn = e.target.closest('[data-provenance]');
       if (provBtn) {
         openProvenanceModal(provBtn.dataset.provenance);
@@ -1076,53 +1384,63 @@
       }
       const newsFilterBtn = e.target.closest('#news-filter-row .filter-pill');
       if (newsFilterBtn) {
-        STATE.activeNewsFilter = newsFilterBtn.dataset.filter;
-        $$('#news-filter-row .filter-pill').forEach((b) => b.classList.toggle('active', b === newsFilterBtn));
+        const picked = newsFilterBtn.dataset.filter;
+        // Tap active filter a 2nd time resets to 'all'!
+        STATE.activeNewsFilter = STATE.activeNewsFilter === picked ? 'all' : picked;
+        STATE.newsExpanded = false;
         renderNewsTab();
         return;
       }
       const roleBtn = e.target.closest('#role-switch .seg-btn');
       if (roleBtn) {
         STATE.activeRole = roleBtn.dataset.role;
-        renderStrategyTab();
+        renderStrategyTab(false);
+        return;
+      }
+      const targetFxBtn = e.target.closest('[data-target-fx]');
+      if (targetFxBtn) {
+        $('#calc-target').value = targetFxBtn.dataset.targetFx;
+        $$('#calc-target-presets .preset-chip').forEach((b) => b.classList.toggle('active', b === targetFxBtn));
+        renderCalculator();
         return;
       }
       const impBtn = e.target.closest('[data-import-scenario]');
       if (impBtn) {
         const sc = window.FXEngine.SCENARIOS_2027.find((x) => x.id === impBtn.dataset.importScenario);
         if (sc) {
+          STATE.activePreset = null;
+          $$('#whatif-presets .preset-chip').forEach((b) => b.classList.remove('active'));
           applyWhatIfParams(sc.simParams);
+          toggleSection('sandbox', true);
           switchTab('overview');
-          setTimeout(() => $('#whatif-sandbox')?.scrollIntoView({ behavior: 'smooth' }), 220);
-          showToast(`已导入情景：${sc.name.slice(0, 14)}…`);
+          setTimeout(() => $('#whatif-sandbox')?.scrollIntoView({ behavior: 'smooth' }), 150);
+          showToast(`已导入情景：${sc.name.slice(0, 12)}…`);
         }
       }
     });
 
-    // What-If sliders & presets
+    // What-If sliders & Tap-again-to-deselect preset chips
     ['#sim-dxy', '#sim-spread', '#sim-settle', '#sim-dev', '#sim-cfets'].forEach((id) => {
       $(id).addEventListener('input', () => {
         STATE.simMode = true;
+        STATE.activePreset = null;
         $$('#whatif-presets .preset-chip').forEach((b) => b.classList.remove('active'));
         renderWhatIfOutput();
+        renderOverviewTab();
+        renderStrategyTab(false);
       });
-    });
-
-    $('#btn-reset-whatif').addEventListener('click', () => {
-      syncWhatIfSlidersFromLive();
-      renderOverviewTab();
-      showToast('已恢复至当前实时数据读数');
     });
 
     $$('#whatif-presets .preset-chip').forEach((btn) =>
       btn.addEventListener('click', () => {
-        $$('#whatif-presets .preset-chip').forEach((b) => b.classList.toggle('active', b === btn));
         const p = btn.dataset.preset;
-        if (p === 'live') {
-          syncWhatIfSlidersFromLive();
-          renderOverviewTab();
+        // Press again to deactivate and return cleanly to live data!
+        if (STATE.activePreset === p && STATE.simMode) {
+          exitSimulationWithUndo();
           return;
         }
+        STATE.activePreset = p;
+        $$('#whatif-presets .preset-chip').forEach((b) => b.classList.toggle('active', b === btn));
         const presets = {
           fxrrr8: { dxy: 100.2, spread10y: -2.8, fx_settle: 650, fixing_dev: -280, cfets: 107.8 },
           fedcut: { dxy: 97.5, spread10y: -2.4, fx_settle: 620, fixing_dev: -220, cfets: 106.8 },
@@ -1138,20 +1456,15 @@
       (id) => {
         $(id).addEventListener('input', () => {
           if (id === '#calc-spot') $(id).dataset.userEdited = '1';
+          if (id === '#calc-target') {
+            $$('#calc-target-presets .preset-chip').forEach((b) =>
+              b.classList.toggle('active', b.dataset.targetFx === $(id).value)
+            );
+          }
           renderCalculator();
         });
       }
     );
-  }
-
-  function applyWhatIfParams(params) {
-    STATE.simMode = true;
-    $('#sim-dxy').value = params.dxy;
-    $('#sim-spread').value = params.spread10y;
-    $('#sim-settle').value = params.fx_settle;
-    $('#sim-dev').value = params.fixing_dev;
-    $('#sim-cfets').value = params.cfets;
-    renderWhatIfOutput();
   }
 
   function registerServiceWorker() {

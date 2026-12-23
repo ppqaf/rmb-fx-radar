@@ -431,8 +431,8 @@ window.FXCharts = (function () {
 
     const xAt = (i) => pad.l + (i / (rows.length - 1)) * pw;
     const yR = (v) => pad.t + ((maxR - v) / spanR) * ph;
-    // Invert FX right axis subtly? Better: keep standard USD/CNY numbers ascending upward with clear label
-    const yF = (v) => pad.t + ((maxF - v) / spanF) * ph;
+    // Unified direction: UP = stronger RMB (lower USD/CNY), DOWN = weaker RMB (higher USD/CNY)
+    const yF = (v) => pad.t + ((v - minF) / spanF) * ph;
 
     // Horizontal gridlines (4 ticks)
     ctx.strokeStyle = c.border;
@@ -450,7 +450,8 @@ window.FXCharts = (function () {
       ctx.textAlign = 'right';
       ctx.fillText(`${rv.toFixed(0)}°`, pad.l - 6, y + 3);
 
-      const fv = minF + (spanF * t) / 3;
+      // Right axis inverted: top tick is minF (stronger RMB), bottom tick is maxF (weaker RMB)
+      const fv = maxF - (spanF * t) / 3;
       ctx.fillStyle = c.jade;
       ctx.textAlign = 'left';
       ctx.fillText(fv.toFixed(3), W - pad.r + 6, y + 3);
