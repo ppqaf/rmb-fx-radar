@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-24 07:34 UTC",
+  "updated_utc": "2026-12-24 10:44 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -115,6 +115,19 @@
       "dissection": "实证印证《汇率.docx》关于蒙代尔不可能三角的判断：资本完全自由流动下，即便日银累计7次加息且曾单日干预7.98万亿日元，仍难阻止本土套息外流。"
     },
     {
+      "title": "宏观经济点评：人民币汇率：升值节奏或将放缓_宏观研究_研报 - 证券之星",
+      "source": "证券之星",
+      "category": "media_zh",
+      "published": "2026-12-24 06:07 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE0zc2tqR3ZYZjFCVm1LUDJyUlM5Q0JkX2M3Um12OXAtNmR5Sk1XWXB4MVBGVDBWbXk4RmY2RHg2NVFoRG01a2xHNU1jck5qUkZ2S0hwcWZTWks5dUl6V3lseWpB?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
       "title": "管涛：银行结售汇顺差去哪儿了 - 东方财富",
       "source": "东方财富",
       "category": "media_zh",
@@ -141,19 +154,6 @@
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
-      "title": "中信证券：人民币汇率升值是否已迎来拐点 - 新浪财经",
-      "source": "新浪财经",
-      "category": "media_zh",
-      "published": "2026-12-24 00:00 UTC",
-      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQclFJY3p0QWFIdW9NV19ic3RHNXZvRGZPRGRmU081ZEl3Qm1YNTB3RlZOZDAtb0ZHTm5oNDF6UVdBLV8zR3hJSjU3ZEZzLW81U1M4aFR3NGNOcWk0cjM5TG1wd3hkTWJSc0NXR2ExbnBSTDRPYkhqeU9MWWpYaWVRWkVMZHlGZjZwUnJUbk93?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "广发、兴业申报结售汇资格，券商入局外汇市场意味着什么？ - 国际金融报",
       "source": "国际金融报",
       "category": "media_zh",
@@ -165,6 +165,19 @@
       "dimension": "T2",
       "dimension_cn": "T2 跨境资金与收支",
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
+    },
+    {
+      "title": "中信证券：人民币汇率升值是否已迎来拐点 - 新浪财经",
+      "source": "新浪财经",
+      "category": "media_zh",
+      "published": "2026-12-24 00:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQclFJY3p0QWFIdW9NV19ic3RHNXZvRGZPRGRmU081ZEl3Qm1YNTB3RlZOZDAtb0ZHTm5oNDF6UVdBLV8zR3hJSjU3ZEZzLW81U1M4aFR3NGNOcWk0cjM5TG1wd3hkTWJSc0NXR2ExbnBSTDRPYkhqeU9MWWpYaWVRWkVMZHlGZjZwUnJUbk93?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "三证券公司拟申请结售汇业务资格 持牌券商或扩容至10家 - 21财经",
@@ -232,19 +245,6 @@
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
-      "title": "两天3家启动申请！券商竞逐结售汇业务资格 - 证券之星",
-      "source": "证券之星",
-      "category": "media_zh",
-      "published": "2026-12-19 09:11 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YdkdUQktkczNFS0RHWnpTenZ1WW5BaWFkVHR2cWVYSGVDR0F4TEhVbXpTb3hNRmZFQnVwS1M5QWNPcTBXWEI4LVRzUGJiQkJuQUd3eGUzNjl1M2czU2sxNQ?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T2",
-      "dimension_cn": "T2 跨境资金与收支",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
       "title": "PBOC is expected to set the USD/CNY reference rate at 6.7036 – Reuters estimate - investingLive",
       "source": "investingLive",
       "category": "media_en",
@@ -258,19 +258,6 @@
       "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "Australian Dollar - Chinese Yuan (AUD - CNY) Exchange Rate - Business Insider",
-      "source": "Business Insider",
-      "category": "media_en",
-      "published": "2026-12-23 12:09 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1SV1dhbjUyVWdvenlRdVFXWUhBWF9qT1BhbEFsMzlWQThvYzd3LTkzdkpabVNYa2dlTmtuaGlHeHVfZ0pWRERzM0plYXUwS3d4N2huWXpBNmV5SkYyVWk4dVlQOTJNZlpWQVE?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "Behind China's renewed push to turn geopolitical turmoil into yuan gains - Reuters",
       "source": "Reuters",
       "category": "media_en",
@@ -282,6 +269,19 @@
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "Australian Dollar - Chinese Yuan (AUD - CNY) Exchange Rate - Business Insider",
+      "source": "Business Insider",
+      "category": "media_en",
+      "published": "2026-12-23 12:09 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1SV1dhbjUyVWdvenlRdVFXWUhBWF9qT1BhbEFsMzlWQThvYzd3LTkzdkpabVNYa2dlTmtuaGlHeHVfZ0pWRERzM0plYXUwS3d4N2huWXpBNmV5SkYyVWk4dVlQOTJNZlpWQVE?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "People’s Bank of China exchange rate paper is left wanting - OMFIF",
