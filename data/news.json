@@ -1,13 +1,13 @@
 {
-  "updated_utc": "2026-12-25 07:47 UTC",
+  "updated_utc": "2026-12-25 10:52 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
-    "s_bar": -0.005,
-    "ai_t": -0.018,
-    "sigma_t": 0.193,
+    "s_bar": 0.026,
+    "ai_t": 0.091,
+    "sigma_t": 0.191,
     "policy_diff_score": 0.15,
-    "combined_t4_news_z": 0.312
+    "combined_t4_news_z": 0.361
   },
   "feed_status": [
     {
@@ -115,17 +115,17 @@
       "dissection": "实证印证《汇率.docx》关于蒙代尔不可能三角的判断：资本完全自由流动下，即便日银累计7次加息且曾单日干预7.98万亿日元，仍难阻止本土套息外流。"
     },
     {
-      "title": "12月25日人民币汇率中间价 美元报6.7004下调36点 - 观点网",
-      "source": "观点网",
+      "title": "管涛：银行结售汇顺差去哪儿了 - 东方财富",
+      "source": "东方财富",
       "category": "media_zh",
-      "published": "2026-12-25 01:32 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE84UFQzMUxFTVcxTEFhU1VZeklfNmwzb3hhbHlfbkN0VjFua3phRHFJVDBUWHlvMEswaFRwUDJ1cFdIM2xCWkZkcmVKejBXNV80NFNBUWYxSERMZnpWbEx2WWh3?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
+      "published": "2026-12-21 10:51 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBIUXVLWmZwSzdITVRpUFlaeVV3Z3Z0NkJnbVRTdmVVNE93LWpkRVJfcThkZmxNZHRvcTZVT3N4WkFuTVFjTkxVR1hXam9FaS04eXg4OGM1ZERhYnB5YVRaMw?oc=5",
+      "score": 0.5,
+      "polarity": "bullish_rmb",
+      "polarity_cn": "利好人民币",
+      "dimension": "T2",
+      "dimension_cn": "T2 跨境资金与收支",
+      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
       "title": "开源晨会 - 证券之星",
@@ -139,19 +139,6 @@
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "管涛：银行结售汇顺差去哪儿了 - 东方财富",
-      "source": "东方财富",
-      "category": "media_zh",
-      "published": "2026-12-21 10:51 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBIUXVLWmZwSzdITVRpUFlaeVV3Z3Z0NkJnbVRTdmVVNE93LWpkRVJfcThkZmxNZHRvcTZVT3N4WkFuTVFjTkxVR1hXam9FaS04eXg4OGM1ZERhYnB5YVRaMw?oc=5",
-      "score": 0.5,
-      "polarity": "bullish_rmb",
-      "polarity_cn": "利好人民币",
-      "dimension": "T2",
-      "dimension_cn": "T2 跨境资金与收支",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
       "title": "券商竞逐结售汇业务资格，国际化补上“汇兑一环” - 中国基金报",
@@ -232,17 +219,30 @@
       "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
     },
     {
-      "title": "央行近五年来首次上调外汇存款准备金率 - 潮州日报",
-      "source": "潮州日报",
+      "title": "中信证券：人民币汇率升值是否已迎来拐点 - 新浪财经",
+      "source": "新浪财经",
       "category": "media_zh",
-      "published": "2026-12-19 03:08 UTC",
-      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5zNzI0OUU0RlpZVUVERTIxaXFoTVVCN29idldLdDJsNXkzbTRkMFhZM0pBa19ZeTZZQ1dYeE5VUXpmWmhmVHEzdWpwMURtZFAwbTA5dUxTNGV5RVhEYng2TFM2aUQ4MnBXQWlrS0hBdUI?oc=5",
-      "score": -0.5,
-      "polarity": "bearish_rmb",
-      "polarity_cn": "偏空/抑制升值",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
+      "published": "2026-12-24 00:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQclFJY3p0QWFIdW9NV19ic3RHNXZvRGZPRGRmU081ZEl3Qm1YNTB3RlZOZDAtb0ZHTm5oNDF6UVdBLV8zR3hJSjU3ZEZzLW81U1M4aFR3NGNOcWk0cjM5TG1wd3hkTWJSc0NXR2ExbnBSTDRPYkhqeU9MWWpYaWVRWkVMZHlGZjZwUnJUbk93?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "2026年人民币汇率升破4% 跨境卖家稳守利润全攻略 - 36Kr",
+      "source": "36Kr",
+      "category": "media_zh",
+      "published": "2026-12-23 20:36 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBtaEJsbFkxck1fSFk1RTMyNTBiME9nUWNhU01uVUFXWHJTby1Zd3lsWHN1X0thQ0VVYjBlUW1zcVh5NFJfM2dMN05oRWs3aWVFOGRJ?oc=5",
+      "score": 0.5,
+      "polarity": "bullish_rmb",
+      "polarity_cn": "利好人民币",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "Australian Dollar - Chinese Yuan (AUD - CNY) Exchange Rate - Business Insider",
@@ -323,19 +323,6 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "Foreign exchange rates, USD/VND exchange rate today, December 25th: The US dollar depreciates against the Chinese yuan after a turning point. - Vietnam.vn",
-      "source": "Vietnam.vn",
-      "category": "media_en",
-      "published": "2026-12-25 01:39 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQSFJwcEVSTFFQZFdWLTVWZ0JhZGY5akw2V1N3VlhiOG1qSG9PWUgzdU5TaC1JeWMzeXNyM1RJVmF2bUFxaHh3TXFiS2ZPNlJ1aWtGY3J3Q0V2bFhscjNOTUpsZ1BWVzZQOGtiNkF2TUR4cTNEY0FjNWpxczNESGZrcGk5TGVfdGphMUd1MGRuYXllWHZwZVZvZlhvVnFjd3ppam1zc2xGUVVJeVk5b3NRa3JMcURhSDIxaTYxN1g3SmliVGpacWh5WGo3Yw?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "Chinese Yuan Strengthens to Highest Versus US Dollar in 4.5 Years - Yicai Global",
       "source": "Yicai Global",
       "category": "media_en",
@@ -360,6 +347,19 @@
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "Foreign exchange rates, USD/VND exchange rate today, December 25th: The US dollar depreciates against the Chinese yuan after a turning point. - Vietnam.vn",
+      "source": "Vietnam.vn",
+      "category": "media_en",
+      "published": "2026-12-25 01:39 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQSFJwcEVSTFFQZFdWLTVWZ0JhZGY5akw2V1N3VlhiOG1qSG9PWUgzdU5TaC1JeWMzeXNyM1RJVmF2bUFxaHh3TXFiS2ZPNlJ1aWtGY3J3Q0V2bFhscjNOTUpsZ1BWVzZQOGtiNkF2TUR4cTNEY0FjNWpxczNESGZrcGk5TGVfdGphMUd1MGRuYXllWHZwZVZvZlhvVnFjd3ppam1zc2xGUVVJeVk5b3NRa3JMcURhSDIxaTYxN1g3SmliVGpacWh5WGo3Yw?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "China to raise FX reserve requirement to slow yuan's rally - Reuters",
