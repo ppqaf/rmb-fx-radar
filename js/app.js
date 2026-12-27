@@ -1,13 +1,16 @@
 /* ==========================================================================
-   RMB FX RADAR — Calm, Human-First iPhone PWA Controller
-   Engineered around 8 core UX principles:
-   1. System judges first   2. Hide irrelevant noise   3. Automate silently
-   4. Consistent everywhere 5. Tap responds & reverses 6. Never interrupt
-   7. Easy common / safe destructive   8. Self-explanatory UI
+   RMB FX RADAR — Apple-Grade Motion & Calm iPhone PWA Controller
+   - Unified motion language across every state change
+   - Interruptible spring gauges & 1:1 slider tracking (zero frame drop)
+   - iOS sliding segmented thumbs & directional tab transitions
+   - Touch swipe-to-dismiss bottom sheets & smooth grid accordions
+   - Refresh checkmark draw-in, Sun<->Moon morph & reduced-motion parity
    ========================================================================== */
 
 (function () {
   'use strict';
+
+  const TAB_ORDER = ['overview', 'canal', 'rrr', 'news', 'strategy'];
 
   const STATE = {
     dashboard: null,
@@ -35,7 +38,6 @@
     simMode: false,
     simThermo: null,
     activePreset: null,
-    lastSimSnapshot: null, // For 1-tap Undo after resetting simulation
     lastLiveFetchMs: 0,
     patClearArmed: false,
   };
@@ -43,12 +45,26 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
   function esc(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  // Trigger a lightweight GPU-only content cross-settle ONLY on explicit user switch
+  function triggerSettle(el) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove('content-settle');
+    void el.offsetWidth; // minimal single element reflow to restart keyframe
+    el.classList.add('content-settle');
   }
 
   function showToast(msg, opts = {}) {
@@ -77,33 +93,191 @@
     el._timer = setTimeout(() => el.classList.remove('show'), opts.ms || 2800);
   }
 
-  // Returns active thermometer consistently everywhere (simulated when simulating, live otherwise)
   function getActiveThermo() {
     if (STATE.simMode && STATE.simThermo) return STATE.simThermo;
     return STATE.dashboard?.thermometer;
   }
 
   // =========================================================================
-  // 1. INITIALIZATION & AUTO-FRESHNESS (Never interrupts user)
+  // 1. iOS SLIDING SEGMENTED CONTROL THUMBS
+  // =========================================================================
+
+  function ensureSegThumb(ctrl) {
+    if (!ctrl) return null;
+    let thumb = ctrl.querySelector('.seg-thumb');
+    if (!thumb) {
+      thumb = document.createElement('span');
+      thumb.className = 'seg-thumb no-anim';
+      thumb.setAttribute('aria-hidden', 'true');
+      ctrl.prepend(thumb);
+      ctrl.classList.add('has-thumb');
+    }
+    return thumb;
+  }
+
+  function syncSegmentedThumb(ctrl, immediate = false) {
+    if (!ctrl) return;
+    const active = ctrl.querySelector('.seg-btn.active');
+    if (!active) return;
+    const thumb = ensureSegThumb(ctrl);
+    if (!thumb) return;
+    const w = active.offsetWidth;
+    const x = active.offsetLeft;
+    if (w <= 0) return; // Hidden tab; will sync when tab becomes visible
+
+    if (immediate || prefersReducedMotion()) {
+      thumb.classList.add('no-anim');
+      thumb.style.width = `${w}px`;
+      thumb.style.transform = `translate3d(${x}px, 0, 0)`;
+      requestAnimationFrame(() => thumb.classList.remove('no-anim'));
+    } else {
+      thumb.classList.remove('no-anim');
+      thumb.style.width = `${w}px`;
+      thumb.style.transform = `translate3d(${x}px, 0, 0)`;
+    }
+  }
+
+  function syncAllVisibleThumbs(immediate = true) {
+    $$('.segmented-control').forEach((ctrl) => syncSegmentedThumb(ctrl, immediate));
+  }
+
+  // =========================================================================
+  // 2. APPLE BOTTOM SHEET OPEN / CLOSE & 1:1 SWIPE-TO-DISMISS GESTURE
+  // =========================================================================
+
+  function openModal(id) {
+    const backdrop = $(`#${id}`);
+    if (!backdrop) return;
+    const sheet = backdrop.querySelector('.bottom-sheet');
+    if (sheet) {
+      sheet.style.transform = '';
+      sheet.classList.remove('is-dragging');
+    }
+    backdrop.style.opacity = '';
+    backdrop.classList.remove('is-dragging');
+    backdrop.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => {
+      backdrop.classList.add('is-open');
+    });
+  }
+
+  function closeModal(id) {
+    const backdrop = $(`#${id}`);
+    if (!backdrop) return;
+    const sheet = backdrop.querySelector('.bottom-sheet');
+    if (sheet) {
+      sheet.style.transform = '';
+      sheet.classList.remove('is-dragging');
+    }
+    backdrop.style.opacity = '';
+    backdrop.classList.remove('is-dragging');
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function closeAllModals() {
+    $$('.sheet-backdrop.is-open').forEach((bg) => closeModal(bg.id));
+  }
+
+  function bindSheetDragDismiss() {
+    $$('.sheet-backdrop').forEach((backdrop) => {
+      const sheet = backdrop.querySelector('.bottom-sheet');
+      if (!sheet) return;
+
+      let startY = 0;
+      let startTime = 0;
+      let currentDy = 0;
+      let dragging = false;
+
+      sheet.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!backdrop.classList.contains('is-open')) return;
+          const onHandle = Boolean(e.target.closest('.sheet-handle-zone, .sheet-head'));
+          if (!onHandle && sheet.scrollTop > 0) return;
+          startY = e.touches[0].clientY;
+          startTime = performance.now();
+          currentDy = 0;
+          dragging = true;
+        },
+        { passive: true }
+      );
+
+      sheet.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!dragging) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy <= 0) {
+            // Allow upward scrolling if not dragging down
+            if (currentDy > 0) {
+              currentDy = 0;
+              sheet.style.transform = 'translate3d(0, 0, 0)';
+              backdrop.style.opacity = '1';
+            }
+            return;
+          }
+          if (sheet.scrollTop > 0) {
+            dragging = false;
+            return;
+          }
+          currentDy = dy;
+          sheet.classList.add('is-dragging');
+          backdrop.classList.add('is-dragging');
+          sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
+          const ratio = Math.max(0.25, 1 - dy / 360);
+          backdrop.style.opacity = String(ratio);
+        },
+        { passive: true }
+      );
+
+      const finishDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove('is-dragging');
+        backdrop.classList.remove('is-dragging');
+        if (currentDy === 0) return;
+
+        const dt = Math.max(1, performance.now() - startTime);
+        const velocity = currentDy / dt; // px/ms
+        if (currentDy > 88 || velocity > 0.55) {
+          closeModal(backdrop.id);
+        } else {
+          // Spring cleanly back into place
+          sheet.style.transform = '';
+          backdrop.style.opacity = '';
+        }
+        currentDy = 0;
+      };
+
+      sheet.addEventListener('touchend', finishDrag, { passive: true });
+      sheet.addEventListener('touchcancel', finishDrag, { passive: true });
+    });
+  }
+
+  // =========================================================================
+  // 3. INITIALIZATION & SILENT AUTO-FRESHNESS
   // =========================================================================
 
   async function init() {
     initTheme();
     bindStaticControls();
+    bindSheetDragDismiss();
     registerServiceWorker();
     syncSettingsUI();
 
-    // Instant 0ms hydration from bundled snapshot.js
     if (window.__INITIAL_DASHBOARD__ && window.__INITIAL_NEWS__) {
       STATE.dashboard = JSON.parse(JSON.stringify(window.__INITIAL_DASHBOARD__));
       STATE.news = JSON.parse(JSON.stringify(window.__INITIAL_NEWS__));
       syncCalcSpotFromData();
       syncWhatIfSlidersFromLive();
       renderAll();
-      updateSyncLabel(`已同步 · ${STATE.dashboard.meta.generated_cst}`, false);
+      updateSyncLabel(`已同步 · ${STATE.dashboard.meta.generated_cst}`, 'ok');
     }
 
-    // Silent background check for newer JSON snapshot + live CORS FX
+    requestAnimationFrame(() => syncAllVisibleThumbs(true));
+    window.addEventListener('resize', () => syncAllVisibleThumbs(true));
+
     try {
       const bust = `?v=${Date.now()}`;
       const [dashRes, newsRes] = await Promise.all([
@@ -116,18 +290,17 @@
         if (!STATE.simMode) syncWhatIfSlidersFromLive();
         syncCalcSpotFromData();
         renderAllSafe();
-        updateSyncLabel(`云端快照 · ${STATE.dashboard.meta.generated_cst}`, false);
+        updateSyncLabel(`云端快照 · ${STATE.dashboard.meta.generated_cst}`, 'ok');
       } else if (!STATE.dashboard) {
         throw new Error('Snapshot unavailable');
       }
       refreshLiveQuotesSilent();
-    } catch (err) {
+    } catch (_) {
       if (!STATE.dashboard) {
-        updateSyncLabel('暂未获取到数据，请点刷新', false);
+        updateSyncLabel('暂未获取到数据，请点刷新', 'error');
       }
     }
 
-    // Auto-refresh quietly when user returns to the app after > 5 minutes
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - STATE.lastLiveFetchMs > 5 * 60 * 1000) {
         refreshLiveQuotesSilent();
@@ -135,15 +308,18 @@
     });
   }
 
-  function updateSyncLabel(text, isLoading) {
+  function updateSyncLabel(text, state = 'ok') {
     const lbl = $('#sync-time-label');
     const dot = $('#sync-dot');
     if (lbl) lbl.textContent = text;
-    if (dot) dot.classList.toggle('loading', Boolean(isLoading));
+    if (dot) {
+      dot.classList.toggle('loading', state === 'loading');
+      dot.classList.toggle('error', state === 'error');
+    }
   }
 
   // =========================================================================
-  // 2. DUAL-TRACK LIVE REFRESH (Browser CORS + Optional Cloud Actions)
+  // 4. DUAL-TRACK LIVE REFRESH WITH LOADING -> DONE (✓) / ERROR FEEDBACK
   // =========================================================================
 
   async function fetchBrowserLiveFX() {
@@ -179,9 +355,7 @@
         if (parsed.usd_cny && parsed.usd_jpy) {
           return { ok: true, source: ep.name, ...parsed };
         }
-      } catch (_) {
-        // Fallback to next public endpoint
-      }
+      } catch (_) {}
     }
     return { ok: false };
   }
@@ -193,10 +367,38 @@
     if (live.ok) applyLiveFXToState(live);
   }
 
+  function flashRefreshDone(btn, labelText) {
+    if (!btn) return;
+    const lbl = $('#refresh-btn-label');
+    btn.classList.remove('spinning', 'is-error');
+    btn.classList.add('is-done');
+    if (lbl) lbl.textContent = labelText || '已更新';
+    clearTimeout(btn._doneTimer);
+    btn._doneTimer = setTimeout(() => {
+      btn.classList.remove('is-done');
+      if (lbl) lbl.textContent = '刷新';
+    }, 1200);
+  }
+
+  function flashRefreshError(btn) {
+    if (!btn) return;
+    btn.classList.remove('spinning', 'is-done');
+    btn.classList.remove('is-error');
+    void btn.offsetWidth;
+    btn.classList.add('is-error');
+    setTimeout(() => btn.classList.remove('is-error'), 320);
+  }
+
   async function handleOneTapRefresh() {
     const btn = $('#btn-live-refresh');
-    if (btn) btn.classList.add('spinning');
-    updateSyncLabel('正在更新实时行情…', true);
+    if (btn) {
+      clearTimeout(btn._doneTimer);
+      btn.classList.remove('is-done', 'is-error');
+      btn.classList.add('spinning');
+      const lbl = $('#refresh-btn-label');
+      if (lbl) lbl.textContent = '同步中';
+    }
+    updateSyncLabel('正在更新实时行情…', 'loading');
 
     try {
       const bust = `?v=${Date.now()}`;
@@ -212,20 +414,31 @@
 
       if (live.ok && STATE.dashboard) {
         applyLiveFXToState(live);
+        flashRefreshDone(btn, '已更新');
         showToast(`已更新至最新公开行情 (${live.source})`);
       } else if (STATE.dashboard) {
         renderAllSafe();
-        updateSyncLabel(`已同步 · ${STATE.dashboard.meta.generated_cst}`, false);
+        updateSyncLabel(`已同步 · ${STATE.dashboard.meta.generated_cst}`, 'ok');
+        flashRefreshDone(btn, '已同步');
         showToast('已同步最新云端公开快照');
       } else {
-        updateSyncLabel('当前网络受限', false);
+        updateSyncLabel('当前网络受限', 'error');
+        flashRefreshError(btn);
         showToast('网络暂不可达，请稍后再试');
       }
     } catch (_) {
-      updateSyncLabel(STATE.dashboard ? `已同步 · ${STATE.dashboard.meta.generated_cst}` : '网络波动', false);
+      updateSyncLabel(
+        STATE.dashboard ? `已同步 · ${STATE.dashboard.meta.generated_cst}` : '网络波动',
+        STATE.dashboard ? 'ok' : 'error'
+      );
+      flashRefreshError(btn);
       showToast('遇到网络波动，已保留当前数据');
     } finally {
-      if (btn) btn.classList.remove('spinning');
+      if (btn && btn.classList.contains('spinning')) {
+        btn.classList.remove('spinning');
+        const lbl = $('#refresh-btn-label');
+        if (lbl && !btn.classList.contains('is-done')) lbl.textContent = '刷新';
+      }
     }
   }
 
@@ -242,7 +455,6 @@
     d.model_inputs.cnh_cny_bp = d.quotes.cnh_cny_bp;
     d.thermometer = window.FXEngine.computeThermometer(d.model_inputs);
 
-    // Keep 1W/2W/MoM/YoY deltas synced with live reading
     if (d.thermometer_trends?.daily_14d?.length) {
       const tr = d.thermometer_trends;
       const lastPt = tr.daily_14d[tr.daily_14d.length - 1];
@@ -270,21 +482,19 @@
     }
 
     const nowStr = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-    updateSyncLabel(`实时 ${nowStr} · ${live.source}`, false);
+    updateSyncLabel(`实时 ${nowStr} · ${live.source}`, 'ok');
 
-    // Never interrupt active What-If simulation sliders or active calculator input!
     if (!STATE.simMode) syncWhatIfSlidersFromLive();
     syncCalcSpotFromData();
     renderAllSafe();
   }
 
-  // Safe re-render that NEVER interrupts focused form inputs or scrolls the user
-  function renderAllSafe() {
+  function renderAllSafe(opts = {}) {
     if (!STATE.dashboard) return;
     const activeEl = document.activeElement;
     const isTypingInCalc = activeEl && activeEl.closest && activeEl.closest('#calc-section');
     renderTicker();
-    renderOverviewTab();
+    renderOverviewTab(opts);
     renderCanalTab();
     renderRrrTab();
     renderNewsTab();
@@ -325,7 +535,7 @@
   }
 
   // =========================================================================
-  // 3. TOP TICKER STRIP (Unified color semantics: green = RMB strong, red = weak)
+  // 5. TOP TICKER STRIP
   // =========================================================================
 
   function renderTicker() {
@@ -355,26 +565,23 @@
   }
 
   // =========================================================================
-  // 4. TAB 1: OVERVIEW (Calm, Glanceable, Self-Explanatory)
+  // 6. TAB 1: OVERVIEW (Zero-jank partial updates during slider drag!)
   // =========================================================================
 
-  function renderOverviewTab() {
-    const d = STATE.dashboard;
-    const t = getActiveThermo();
-    if (!t) return;
-
-    // Simulation mode banner visibility (Only appears when simulating!)
+  function renderHeroReadouts(d, t, immediate = false) {
+    // Smooth unfold simulation mode banner
     const simBanner = $('#sim-mode-banner');
-    if (simBanner) simBanner.hidden = !STATE.simMode;
+    if (simBanner) {
+      simBanner.classList.toggle('is-open', STATE.simMode);
+      simBanner.setAttribute('aria-hidden', String(!STATE.simMode));
+    }
     const resetBtn = $('#btn-reset-whatif');
     if (resetBtn) resetBtn.hidden = !STATE.simMode;
 
-    // Regime badge
     const rb = $('#regime-badge');
     rb.textContent = t.regime_name;
     rb.className = `regime-badge ${t.regime_code === 'internal_flow' ? 'internal' : 'external'}`;
 
-    // System Daily Verdict (System judges first!)
     const v = window.FXEngine.getDailyVerdict(t, d.quotes);
     const vEl = $('#daily-verdict-banner');
     if (vEl) {
@@ -388,9 +595,9 @@
         <p class="vb-action">${v.action}</p>`;
     }
 
-    // Dual-layer Gauges
-    window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color);
-    window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit);
+    // Interruptible spring glide on presets/live; 1:1 instant tracking on slider drag!
+    window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color, { immediate });
+    window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit, { immediate });
 
     const zPill = $('#rert-zone-pill');
     zPill.textContent = t.zone.label;
@@ -398,7 +605,6 @@
     zPill.style.background = `${t.zone.color}22`;
     $('#rert-static-compare').textContent = `静态等权参考 ${t.rert_static.toFixed(1)}℃`;
 
-    // Self-explanatory PIT & Scissor statuses
     const pitDesc = window.FXEngine.describePit(t.pit);
     $('#pit-readout').textContent = `${t.pit >= 0 ? '+' : ''}${t.pit.toFixed(1)}`;
     $('#pit-readout').className = `mono ${pitDesc.cls}`;
@@ -411,22 +617,23 @@
     $('#scissor-status-text').className = `mini-status ${scDesc.cls}`;
     $('#scissor-explain').textContent = `内部结汇 ${t.dimensions.T2.toFixed(1)}℃ vs 外部利差 ${t.dimensions.T1.toFixed(1)}℃`;
 
-    // Plain-Chinese Readout Guide & Interactive 5-Zone Ruler
     renderThermometerGuide(t);
+    const stratBadge = $('#strategy-temp-badge');
+    if (stratBadge) {
+      stratBadge.textContent = `${STATE.simMode ? '模拟 ' : '当前 '}${t.rert.toFixed(1)}℃`;
+    }
+  }
 
-    // Recent 1W / 2W / MoM / YoY Trends
+  function renderOverviewTab(opts = {}) {
+    const d = STATE.dashboard;
+    const t = getActiveThermo();
+    if (!t) return;
+
+    renderHeroReadouts(d, t, Boolean(opts.immediate));
     renderRecentTrends(d.thermometer_trends, d.thermometer);
-
-    // Smart Alerts (Show only triggered by default; tap to show all 5, tap again to collapse)
     renderSmartAlerts(d.alerts);
-
-    // Disclosure A preview pills + 12 factors
     renderFactorsSection(d, t);
-
-    // Disclosure B What-If output
     renderWhatIfOutput();
-
-    // Disclosure C Historical Backtest (only draw canvas if visible to avoid blank/wasted work)
     renderBacktestSection(d, t);
   }
 
@@ -441,19 +648,20 @@
     box.innerHTML = `
       <div class="guide-head" style="justify-content:space-between;">
         <span>💡 怎么看当前 ${thermo.rert.toFixed(1)}℃？</span>
-        <button class="text-btn" id="btn-toggle-guide-detail" type="button" style="padding:0;font-size:11.5px;">
+        <button class="text-btn" id="btn-toggle-guide-detail" type="button" aria-expanded="${STATE.guideDetailOpen}" style="padding:0;font-size:11.5px;">
           ${STATE.guideDetailOpen ? '收起详解 ▴' : '展开详解 ▾'}
         </button>
       </div>
-      <p class="guide-text" style="margin-bottom:${STATE.guideDetailOpen ? '8px' : '10px'}">
+      <p class="guide-text" style="margin-bottom:8px">
         <strong>${g.headline}</strong>
       </p>
-      ${
-        STATE.guideDetailOpen
-          ? `<p class="guide-text">${g.meaning}</p><p class="guide-rule">${g.slideRule}</p>`
-          : ''
-      }
-      <div class="zone-ruler">
+      <div class="collapse-wrap ${STATE.guideDetailOpen ? 'is-open' : ''}" id="guide-detail-wrap" aria-hidden="${!STATE.guideDetailOpen}">
+        <div class="collapse-inner">
+          <p class="guide-text">${g.meaning}</p>
+          <p class="guide-rule">${g.slideRule}</p>
+        </div>
+      </div>
+      <div class="zone-ruler" style="margin-top:4px">
         ${g.zones
           .map(
             (z) => `
@@ -475,7 +683,7 @@
       }`;
   }
 
-  function renderRecentTrends(trends, thermo) {
+  function renderRecentTrends(trends, thermo, animateChart = false) {
     const grid = $('#trend-kpi-grid');
     if (!grid || !trends) return;
 
@@ -519,12 +727,17 @@
       chip.textContent = d2 <= -1.5 ? '近2周持续降温' : d2 >= 1.5 ? '近2周回暖升温' : '近2周高位横盘';
     }
 
+    const ctrl = $('#trend-window-switch');
     $$('#trend-window-switch .seg-btn').forEach((b) =>
       b.classList.toggle('active', b.dataset.window === STATE.activeTrendWindow)
     );
+    syncSegmentedThumb(ctrl, !animateChart);
+
     const full = trends.daily_14d || [];
     const slice = STATE.activeTrendWindow === '7d' ? full.slice(-6) : full;
-    window.FXCharts.drawRecentThermoChart($('#canvas-thermo-recent'), slice);
+    const cv = $('#canvas-thermo-recent');
+    window.FXCharts.drawRecentThermoChart(cv, slice);
+    if (animateChart) triggerSettle(cv?.parentElement);
 
     const vbox = $('#trend-verdict-box');
     if (vbox) {
@@ -532,7 +745,7 @@
     }
   }
 
-  function renderSmartAlerts(alerts) {
+  function renderSmartAlerts(alerts, animate = false) {
     const triggered = alerts.filter((a) => a.triggered);
     const toggleBtn = $('#btn-toggle-all-alerts');
     if (toggleBtn) {
@@ -540,9 +753,10 @@
       toggleBtn.setAttribute('aria-expanded', String(STATE.showAllAlerts));
     }
 
+    const listEl = $('#alert-list');
     const listToShow = STATE.showAllAlerts ? alerts : triggered;
     if (!STATE.showAllAlerts && triggered.length === 0) {
-      $('#alert-list').innerHTML = `
+      listEl.innerHTML = `
         <div class="alert-row ok">
           <div class="alert-left">
             <span class="alert-dot"></span>
@@ -553,28 +767,27 @@
           </div>
           <span class="alert-val text-jade">安全</span>
         </div>`;
-      return;
-    }
-
-    $('#alert-list').innerHTML = listToShow
-      .map(
-        (a) => `
-      <div class="alert-row ${a.severity}">
-        <div class="alert-left">
-          <span class="alert-dot"></span>
-          <div class="alert-text">
-            <strong>${esc(a.title)}</strong>
-            <small>${esc(a.rule)}</small>
+    } else {
+      listEl.innerHTML = listToShow
+        .map(
+          (a) => `
+        <div class="alert-row ${a.severity}">
+          <div class="alert-left">
+            <span class="alert-dot"></span>
+            <div class="alert-text">
+              <strong>${esc(a.title)}</strong>
+              <small>${esc(a.rule)}</small>
+            </div>
           </div>
-        </div>
-        <span class="alert-val">${esc(a.current)}</span>
-      </div>`
-      )
-      .join('');
+          <span class="alert-val">${esc(a.current)}</span>
+        </div>`
+        )
+        .join('');
+    }
+    if (animate) triggerSettle(listEl);
   }
 
   function renderFactorsSection(d, t) {
-    // Compact preview pills always visible even when drawer is collapsed!
     const preview = $('#factors-preview-pills');
     if (preview) {
       preview.innerHTML = `
@@ -661,7 +874,7 @@
   }
 
   // =========================================================================
-  // WHAT-IF SANDBOX (Consistent everywhere + Tap-again-to-undo + Safe Undo toast)
+  // 7. WHAT-IF SANDBOX (1:1 Slider Follow + Spring Glide on Presets)
   // =========================================================================
 
   function syncWhatIfSlidersFromLive() {
@@ -717,9 +930,7 @@
     };
 
     const res = window.FXEngine.computeThermometer(simInput);
-    if (STATE.simMode) {
-      STATE.simThermo = res;
-    }
+    if (STATE.simMode) STATE.simThermo = res;
 
     let policyHint = '央行维持常态离岸央票与双向弹性中间价，无需动用强硬工具。';
     if (res.pit >= 55) {
@@ -747,6 +958,7 @@
         <strong>${res.regime_name}</strong> · ${res.zone.label}<br/>
         ${policyHint}
       </p>`;
+    return res;
   }
 
   function exitSimulationWithUndo() {
@@ -754,14 +966,15 @@
     const savedParams = readSimSliderParams();
     const savedPreset = STATE.activePreset;
     syncWhatIfSlidersFromLive();
-    renderOverviewTab();
+    renderHeroReadouts(STATE.dashboard, STATE.dashboard.thermometer, false);
+    renderWhatIfOutput();
     renderStrategyTab(false);
     showToast('已恢复实时数据', {
       actionLabel: '撤销',
       ms: 4200,
       onAction: () => {
         STATE.activePreset = savedPreset;
-        applyWhatIfParams(savedParams);
+        applyWhatIfParams(savedParams, false);
         if (savedPreset) {
           $$('#whatif-presets .preset-chip').forEach((b) =>
             b.classList.toggle('active', b.dataset.preset === savedPreset)
@@ -771,24 +984,23 @@
     });
   }
 
-  function applyWhatIfParams(params) {
+  function applyWhatIfParams(params, immediate = false) {
     STATE.simMode = true;
     $('#sim-dxy').value = params.dxy;
     $('#sim-spread').value = params.spread10y;
     $('#sim-settle').value = params.fx_settle;
     $('#sim-dev').value = params.fixing_dev;
     $('#sim-cfets').value = params.cfets;
-    renderWhatIfOutput();
-    // Synchronize hero gauge, verdict, guide, and strategy badge so numbers match everywhere!
-    renderOverviewTab();
+    const res = renderWhatIfOutput();
+    renderHeroReadouts(STATE.dashboard, res, immediate);
     renderStrategyTab(false);
   }
 
   // =========================================================================
-  // 5. TAB 2: PANAMA CANAL & RESERVE STRESS TEST
+  // 8. TAB 2: PANAMA CANAL & RESERVE STRESS TEST
   // =========================================================================
 
-  function renderCanalTab() {
+  function renderCanalTab(animateDetail = false) {
     const d = STATE.dashboard;
     const nodes = window.FXEngine.getCanalNodes(d);
     const cur = nodes[STATE.activeCanal] || nodes.lake;
@@ -797,12 +1009,14 @@
       b.classList.toggle('active', b.dataset.canal === STATE.activeCanal)
     );
 
-    $('#canal-detail-box').innerHTML = `
+    const detailBox = $('#canal-detail-box');
+    detailBox.innerHTML = `
       <h3>${cur.title}</h3>
       <p>${cur.desc}</p>
       <div class="kv-grid">
         ${cur.metrics.map((m) => `<div class="kv-box"><span>${m.k}</span><strong>${m.v}</strong></div>`).join('')}
       </div>`;
+    if (animateDetail) triggerSettle(detailBox);
 
     $('#reserve-stress-bars').innerHTML = window.FXEngine.RESERVE_STRESS_TIERS.map(
       (tier) => `
@@ -850,7 +1064,7 @@
   }
 
   // =========================================================================
-  // 6. TAB 3: FX DEPOSIT RRR & 6-STAGE CAUSAL CHAIN REACTION
+  // 9. TAB 3: FX DEPOSIT RRR & 6-STAGE CAUSAL CHAIN REACTION
   // =========================================================================
 
   function renderRrrTab() {
@@ -877,7 +1091,7 @@
       )
       .join('');
 
-    renderChainReaction();
+    renderChainReaction(false);
 
     $('#toolbox-grid').innerHTML = window.FXEngine.getToolbox(d)
       .map(
@@ -894,11 +1108,13 @@
       .join('');
   }
 
-  function renderChainReaction() {
+  function renderChainReaction(animate = false) {
     const steps = window.FXEngine.FX_RRR_CHAINS[STATE.activeChainDir];
+    const ctrl = $('#chain-dir-switch');
     $$('#chain-dir-switch .seg-btn').forEach((b) =>
       b.classList.toggle('active', b.dataset.dir === STATE.activeChainDir)
     );
+    syncSegmentedThumb(ctrl, !animate);
 
     $('#chain-stepper').innerHTML = steps
       .map(
@@ -912,20 +1128,22 @@
       .join('');
 
     const cur = steps[STATE.activeChainStep] || steps[0];
-    $('#chain-inspector').innerHTML = `
+    const insp = $('#chain-inspector');
+    insp.innerHTML = `
       <h3>${cur.title}</h3>
       <p>${cur.mechanism}</p>
       <p style="color:var(--gold);font-size:12px;">${cur.metrics}</p>
       <div class="asset-impact-grid">
         ${cur.assets.map((a) => `<div class="asset-chip"><strong>${a.name}</strong><span>${a.impact}</span></div>`).join('')}
       </div>`;
+    if (animate) triggerSettle(insp);
   }
 
   // =========================================================================
-  // 7. TAB 4: GLOBAL AUTHORITATIVE NEWS & PROVENANCE DIRECTORY
+  // 10. TAB 4: GLOBAL AUTHORITATIVE NEWS & PROVENANCE DIRECTORY
   // =========================================================================
 
-  function renderNewsTab() {
+  function renderNewsTab(animateFeed = false) {
     const n = STATE.news;
     const d = STATE.dashboard;
     if (!n) return;
@@ -947,7 +1165,6 @@
         <strong class="text-ice">${desc.dispersionLabel}</strong>
       </div>`;
 
-    // Hide filter categories with 0 items (What's not useful right now doesn't appear!)
     const allCats = [
       { id: 'all', label: '全部权威流' },
       { id: 'policy_anchor', label: '关键政策锚' },
@@ -978,7 +1195,8 @@
     const limit = STATE.newsExpanded ? filtered.length : 8;
     const visibleItems = filtered.slice(0, limit);
 
-    $('#news-feed').innerHTML = visibleItems
+    const feedEl = $('#news-feed');
+    feedEl.innerHTML = visibleItems
       .map(
         (it) => `
       <article class="news-item">
@@ -993,6 +1211,7 @@
       </article>`
       )
       .join('');
+    if (animateFeed) triggerSettle(feedEl);
 
     const moreBtn = $('#btn-news-more');
     if (moreBtn) {
@@ -1026,10 +1245,10 @@
   }
 
   // =========================================================================
-  // 8. TAB 5: CALCULATOR, PLAYBOOK & 2027 SCENARIOS
+  // 11. TAB 5: CALCULATOR, PLAYBOOK & 2027 SCENARIOS
   // =========================================================================
 
-  function renderStrategyTab(updateCalc = true) {
+  function renderStrategyTab(updateCalc = true, animateRole = false) {
     const t = getActiveThermo();
     if (!t) return;
     $('#strategy-temp-badge').textContent = `${STATE.simMode ? '模拟 ' : '当前 '}${t.rert.toFixed(1)}℃`;
@@ -1052,11 +1271,15 @@
       </div>`
     ).join('');
 
+    const ctrl = $('#role-switch');
     $$('#role-switch .seg-btn').forEach((b) =>
       b.classList.toggle('active', b.dataset.role === STATE.activeRole)
     );
+    syncSegmentedThumb(ctrl, !animateRole);
+
     const pb = window.FXEngine.getPlaybook(STATE.activeRole, t);
-    $('#playbook-content').innerHTML = `
+    const pbEl = $('#playbook-content');
+    pbEl.innerHTML = `
       <div class="insight-callout" style="margin-top:0;margin-bottom:10px;">
         <strong>核心指令：</strong>${pb.headline}
       </div>
@@ -1074,8 +1297,9 @@
       <ul class="action-bullets">
         ${pb.bullets.map((b) => `<li>${b}</li>`).join('')}
       </ul>`;
+    if (animateRole) triggerSettle(pbEl);
 
-    if (updateCalc) renderCalculator();
+    if (updateCalc) renderCalculator(false);
 
     $('#risk-list').innerHTML = window.FXEngine.RISK_REDLINES.map(
       (r) => `
@@ -1094,7 +1318,7 @@
     }
   }
 
-  function renderCalculator() {
+  function renderCalculator(animate = false) {
     const amountWan = parseFloat($('#calc-amount')?.value) || 50;
     const spot = parseFloat($('#calc-spot')?.value) || 6.71;
     const usdRatePct = parseFloat($('#calc-usd-rate')?.value) || 3.8;
@@ -1111,7 +1335,8 @@
       ? `<span class="calc-verdict-badge good">✓ 按 ${targetSpot.toFixed(2)} 测算：换美元更划算（多赚 ¥${r.diffRmb.toLocaleString()}）</span>`
       : `<span class="calc-verdict-badge bad">✕ 按 ${targetSpot.toFixed(2)} 测算：换美元不划算（少赚 ¥${Math.abs(r.diffRmb).toLocaleString()}）</span>`;
 
-    $('#calc-result-box').innerHTML = `
+    const resBox = $('#calc-result-box');
+    resBox.innerHTML = `
       ${badgeHtml}
       <div class="calc-summary-grid">
         <div class="calc-kpi">
@@ -1132,23 +1357,28 @@
         </div>
       </div>
       <p class="tiny-note" style="margin-top:0 !important;">只要 1 年后 USD/CNY 跌破 <strong>${r.breakevenSpot.toFixed(4)}</strong>（人民币升值超过 ${r.maxAppreciationPct.toFixed(2)}%），高出的美元利差就会被汇兑损失与双向点差彻底吃光。</p>`;
+    if (animate) triggerSettle(resBox);
   }
 
   // =========================================================================
-  // 9. DISCLOSURES, MODALS, NAVIGATION, THEME & SAFE CONTROLS
+  // 12. SMOOTH DISCLOSURES, DIRECTIONAL TABS, THEME MORPH & CONTROLS
   // =========================================================================
 
   function toggleSection(name, forceOpen = null) {
     const next = forceOpen !== null ? forceOpen : !STATE.openSections[name];
     STATE.openSections[name] = next;
-    const body = $(`#body-${name}`);
+    const wrap = $(`#body-${name}`);
     const trig = document.querySelector(`[data-toggle-section="${name}"]`);
-    if (body) body.hidden = !next;
+    if (wrap) {
+      wrap.classList.toggle('is-open', next);
+      wrap.setAttribute('aria-hidden', String(!next));
+    }
     if (trig) trig.setAttribute('aria-expanded', String(next));
 
-    // Redraw canvas charts cleanly when their disclosure opens
     if (next && name === 'backtest' && STATE.dashboard) {
-      window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
+      requestAnimationFrame(() =>
+        window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14)
+      );
     }
   }
 
@@ -1173,7 +1403,7 @@
           <a class="secondary-btn" style="text-align:center;text-decoration:none" href="${esc(p.endpoint)}" target="_blank" rel="noopener">原始接口 ↗</a>
         </div>
       </div>`;
-    $('#provenance-modal').hidden = false;
+    openModal('provenance-modal');
   }
 
   function syncSettingsUI() {
@@ -1189,7 +1419,6 @@
       clearBtn.textContent = '清除本机已保存的 Token';
     }
 
-    // Hide "Add to iPhone Home Screen" guide if already running as installed standalone PWA
     const isStandalone =
       window.navigator.standalone === true ||
       window.matchMedia('(display-mode: standalone)').matches;
@@ -1198,83 +1427,101 @@
   }
 
   function switchTab(target) {
-    // Native iOS behavior: re-tapping the active tab smoothly scrolls to top; switching tabs restores each tab's scroll!
     if (STATE.activeTab === target) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       return;
     }
 
+    const prevIdx = TAB_ORDER.indexOf(STATE.activeTab);
+    const nextIdx = TAB_ORDER.indexOf(target);
+    const dirCls = prefersReducedMotion()
+      ? 'dir-fade'
+      : nextIdx > prevIdx
+      ? 'dir-forward'
+      : 'dir-back';
+
     STATE.tabScroll[STATE.activeTab] = window.scrollY;
     STATE.activeTab = target;
-    $$('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.tab === target));
-    $$('.bottom-nav .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.target === target));
+
+    $$('.tab-panel').forEach((p) => {
+      const isNow = p.dataset.tab === target;
+      p.classList.remove('dir-forward', 'dir-back', 'dir-fade');
+      p.classList.toggle('active', isNow);
+      if (isNow) p.classList.add(dirCls);
+    });
+    $$('.bottom-nav .nav-item').forEach((b) =>
+      b.classList.toggle('active', b.dataset.target === target)
+    );
     window.scrollTo({ top: STATE.tabScroll[target] || 0, behavior: 'instant' });
 
     if (STATE.dashboard) {
-      if (target === 'overview') {
-        const t = getActiveThermo();
-        window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color);
-        window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit);
-        renderRecentTrends(STATE.dashboard.thermometer_trends, STATE.dashboard.thermometer);
-        if (STATE.openSections.backtest) {
-          window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
+      requestAnimationFrame(() => {
+        syncAllVisibleThumbs(true);
+        if (target === 'overview') {
+          const t = getActiveThermo();
+          window.FXCharts.drawRertGauge($('#canvas-rert-gauge'), t.rert, t.zone.color, { immediate: true });
+          window.FXCharts.drawPitBar($('#canvas-pit-bar'), t.pit, { immediate: true });
+          renderRecentTrends(STATE.dashboard.thermometer_trends, STATE.dashboard.thermometer, false);
+          if (STATE.openSections.backtest) {
+            window.FXCharts.drawBacktestChart($('#canvas-backtest'), STATE.dashboard.backtest_14);
+          }
+        } else if (target === 'rrr') {
+          window.FXCharts.drawRrrHistoryChart($('#canvas-rrr-history'), STATE.dashboard.fx_rrr_history);
         }
-      } else if (target === 'rrr') {
-        window.FXCharts.drawRrrHistoryChart($('#canvas-rrr-history'), STATE.dashboard.fx_rrr_history);
-      }
+      });
     }
   }
 
   function initTheme() {
-    // Auto-follow iPhone system Light/Dark mode when user hasn't manually overridden!
     const saved = localStorage.getItem('rmb_fx_theme');
     const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    applyTheme(saved || (prefersLight ? 'light' : 'dark'), false);
+    applyTheme(saved || (prefersLight ? 'light' : 'dark'), false, false);
   }
 
-  function applyTheme(mode, persist = true) {
+  function applyTheme(mode, persist = true, animate = false) {
+    if (animate && !prefersReducedMotion()) {
+      document.documentElement.classList.add('theme-transitioning');
+      clearTimeout(document.documentElement._themeTimer);
+      document.documentElement._themeTimer = setTimeout(() => {
+        document.documentElement.classList.remove('theme-transitioning');
+      }, 280);
+    }
     document.documentElement.setAttribute('data-theme', mode);
     if (persist) localStorage.setItem('rmb_fx_theme', mode);
     const meta = $('#meta-theme-color');
     if (meta) meta.setAttribute('content', mode === 'light' ? '#f4f1ea' : '#090d14');
-    if (STATE.dashboard) renderAllSafe();
+    if (STATE.dashboard) renderAllSafe({ immediate: true });
   }
 
   function bindStaticControls() {
-    // Bottom nav
     $$('.bottom-nav .nav-item').forEach((btn) =>
       btn.addEventListener('click', () => switchTab(btn.dataset.target))
     );
 
-    // Header actions
     $('#btn-live-refresh').addEventListener('click', handleOneTapRefresh);
     $('#btn-theme-toggle').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
-      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true, true);
     });
     $('#btn-settings').addEventListener('click', () => {
       $('#input-gh-pat').value = localStorage.getItem('rmb_fx_gh_pat') || '';
       syncSettingsUI();
-      $('#settings-modal').hidden = false;
+      openModal('settings-modal');
     });
 
-    // Sim banner exit button
     $('#btn-banner-exit-sim').addEventListener('click', exitSimulationWithUndo);
     $('#btn-reset-whatif').addEventListener('click', exitSimulationWithUndo);
 
-    // Smart Alerts toggle
     $('#btn-toggle-all-alerts').addEventListener('click', () => {
       STATE.showAllAlerts = !STATE.showAllAlerts;
-      if (STATE.dashboard) renderSmartAlerts(STATE.dashboard.alerts);
+      if (STATE.dashboard) renderSmartAlerts(STATE.dashboard.alerts, true);
     });
 
-    // News pagination toggle
     $('#btn-news-more').addEventListener('click', () => {
       STATE.newsExpanded = !STATE.newsExpanded;
-      renderNewsTab();
+      renderNewsTab(true);
     });
 
-    // Settings PAT save (never accidentally wipes token on empty input!) & Two-step safe clear
     $('#btn-save-pat').addEventListener('click', () => {
       const v = $('#input-gh-pat').value.trim();
       if (!v) {
@@ -1306,41 +1553,42 @@
       showToast('已清除本机保存的 Token');
     });
 
-    // Modals close (button, backdrop, Escape key)
     $$('[data-close-modal]').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        $(`#${btn.dataset.closeModal}`).hidden = true;
-      })
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal))
     );
     $$('.sheet-backdrop').forEach((bg) =>
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.hidden = true;
+        if (e.target === bg) closeModal(bg.id);
       })
     );
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        $$('.sheet-backdrop').forEach((bg) => (bg.hidden = true));
-      }
+      if (e.key === 'Escape') closeAllModals();
     });
 
-    // Delegated clicks for disclosures, provenance, ruler zones, presets, tabs
     document.body.addEventListener('click', (e) => {
       const jumpCalc = e.target.closest('#btn-jump-calc');
       if (jumpCalc) {
         switchTab('strategy');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
         return;
       }
       const toggleGuideBtn = e.target.closest('#btn-toggle-guide-detail');
       if (toggleGuideBtn) {
         STATE.guideDetailOpen = !STATE.guideDetailOpen;
-        renderThermometerGuide(getActiveThermo());
+        const wrap = $('#guide-detail-wrap');
+        if (wrap) {
+          wrap.classList.toggle('is-open', STATE.guideDetailOpen);
+          wrap.setAttribute('aria-hidden', String(!STATE.guideDetailOpen));
+          toggleGuideBtn.setAttribute('aria-expanded', String(STATE.guideDetailOpen));
+          toggleGuideBtn.textContent = STATE.guideDetailOpen ? '收起详解 ▴' : '展开详解 ▾';
+        } else {
+          renderThermometerGuide(getActiveThermo());
+        }
         return;
       }
       const zoneBtn = e.target.closest('[data-zone-inspect]');
       if (zoneBtn) {
         const zc = zoneBtn.dataset.zoneInspect;
-        // Tap again collapses!
         STATE.inspectedZone = STATE.inspectedZone === zc ? null : zc;
         renderThermometerGuide(getActiveThermo());
         return;
@@ -1359,49 +1607,50 @@
       if (trendWinBtn) {
         STATE.activeTrendWindow = trendWinBtn.dataset.window;
         if (STATE.dashboard) {
-          renderRecentTrends(STATE.dashboard.thermometer_trends, STATE.dashboard.thermometer);
+          renderRecentTrends(STATE.dashboard.thermometer_trends, STATE.dashboard.thermometer, true);
         }
         return;
       }
       const canalBtn = e.target.closest('#canal-selector .canal-node');
       if (canalBtn) {
         STATE.activeCanal = canalBtn.dataset.canal;
-        renderCanalTab();
+        renderCanalTab(true);
         return;
       }
       const chainDirBtn = e.target.closest('#chain-dir-switch .seg-btn');
       if (chainDirBtn) {
         STATE.activeChainDir = chainDirBtn.dataset.dir;
         STATE.activeChainStep = 0;
-        renderChainReaction();
+        renderChainReaction(true);
         return;
       }
       const chainStepBtn = e.target.closest('#chain-stepper .chain-node');
       if (chainStepBtn) {
         STATE.activeChainStep = Number(chainStepBtn.dataset.step);
-        renderChainReaction();
+        renderChainReaction(true);
         return;
       }
       const newsFilterBtn = e.target.closest('#news-filter-row .filter-pill');
       if (newsFilterBtn) {
         const picked = newsFilterBtn.dataset.filter;
-        // Tap active filter a 2nd time resets to 'all'!
         STATE.activeNewsFilter = STATE.activeNewsFilter === picked ? 'all' : picked;
         STATE.newsExpanded = false;
-        renderNewsTab();
+        renderNewsTab(true);
         return;
       }
       const roleBtn = e.target.closest('#role-switch .seg-btn');
       if (roleBtn) {
         STATE.activeRole = roleBtn.dataset.role;
-        renderStrategyTab(false);
+        renderStrategyTab(false, true);
         return;
       }
       const targetFxBtn = e.target.closest('[data-target-fx]');
       if (targetFxBtn) {
         $('#calc-target').value = targetFxBtn.dataset.targetFx;
-        $$('#calc-target-presets .preset-chip').forEach((b) => b.classList.toggle('active', b === targetFxBtn));
-        renderCalculator();
+        $$('#calc-target-presets .preset-chip').forEach((b) =>
+          b.classList.toggle('active', b === targetFxBtn)
+        );
+        renderCalculator(true);
         return;
       }
       const impBtn = e.target.closest('[data-import-scenario]');
@@ -1410,31 +1659,32 @@
         if (sc) {
           STATE.activePreset = null;
           $$('#whatif-presets .preset-chip').forEach((b) => b.classList.remove('active'));
-          applyWhatIfParams(sc.simParams);
+          applyWhatIfParams(sc.simParams, false);
           toggleSection('sandbox', true);
           switchTab('overview');
-          setTimeout(() => $('#whatif-sandbox')?.scrollIntoView({ behavior: 'smooth' }), 150);
+          setTimeout(
+            () => $('#whatif-sandbox')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
+            180
+          );
           showToast(`已导入情景：${sc.name.slice(0, 12)}…`);
         }
       }
     });
 
-    // What-If sliders & Tap-again-to-deselect preset chips
+    // 1:1 Direct Finger Tracking on What-If Sliders (Zero lag, zero full-page rebuild!)
     ['#sim-dxy', '#sim-spread', '#sim-settle', '#sim-dev', '#sim-cfets'].forEach((id) => {
       $(id).addEventListener('input', () => {
         STATE.simMode = true;
         STATE.activePreset = null;
         $$('#whatif-presets .preset-chip').forEach((b) => b.classList.remove('active'));
-        renderWhatIfOutput();
-        renderOverviewTab();
-        renderStrategyTab(false);
+        const res = renderWhatIfOutput();
+        renderHeroReadouts(STATE.dashboard, res, true); // immediate 1:1 canvas tracking!
       });
     });
 
     $$('#whatif-presets .preset-chip').forEach((btn) =>
       btn.addEventListener('click', () => {
         const p = btn.dataset.preset;
-        // Press again to deactivate and return cleanly to live data!
         if (STATE.activePreset === p && STATE.simMode) {
           exitSimulationWithUndo();
           return;
@@ -1447,11 +1697,10 @@
           dxy109: { dxy: 109.2, spread10y: -3.85, fx_settle: -150, fixing_dev: 920, cfets: 98.2 },
           fxrrr4: { dxy: 108.0, spread10y: -3.7, fx_settle: -80, fixing_dev: 650, cfets: 99.5 },
         };
-        if (presets[p]) applyWhatIfParams(presets[p]);
+        if (presets[p]) applyWhatIfParams(presets[p], false); // smooth spring glide!
       })
     );
 
-    // Calculator live updates
     ['#calc-amount', '#calc-spot', '#calc-usd-rate', '#calc-rmb-rate', '#calc-spread-cost', '#calc-target'].forEach(
       (id) => {
         $(id).addEventListener('input', () => {
@@ -1461,7 +1710,7 @@
               b.classList.toggle('active', b.dataset.targetFx === $(id).value)
             );
           }
-          renderCalculator();
+          renderCalculator(false); // immediate while typing, no jump!
         });
       }
     );

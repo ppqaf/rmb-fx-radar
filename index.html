@@ -30,19 +30,29 @@
       </div>
       <div class="header-actions">
         <button class="icon-btn primary-refresh" id="btn-live-refresh" type="button" aria-label="一键实时更新" title="一键实时更新">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 16h5v5" />
-          </svg>
-          <span class="btn-label">刷新</span>
+          <span class="icon-stack" aria-hidden="true">
+            <svg class="icon-svg icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <svg class="icon-svg icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path class="check-path" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span class="btn-label" id="refresh-btn-label">刷新</span>
         </button>
         <button class="icon-btn" id="btn-theme-toggle" type="button" aria-label="切换深浅模式" title="切换深浅色模式">
-          <svg class="icon-svg" id="icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
+          <span class="icon-stack theme-icon-stack" aria-hidden="true">
+            <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
         </button>
         <button class="icon-btn" id="btn-settings" type="button" aria-label="云端同步设置" title="云端同步设置">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -54,15 +64,17 @@
     </div>
   </header>
 
-  <!-- Active Simulation Mode Banner (ONLY visible when user is simulating What-If) -->
-  <div class="sim-banner" id="sim-mode-banner" hidden>
-    <div class="sim-banner-inner">
-      <span>🧪 当前显示为<strong>模拟推演</strong>数据（非实时行情）</span>
-      <button class="sim-exit-btn" id="btn-banner-exit-sim" type="button">恢复实时</button>
+  <!-- Active Simulation Mode Banner (Smoothly unfolds ONLY when simulating What-If) -->
+  <div class="sim-banner" id="sim-mode-banner" aria-hidden="true">
+    <div class="sim-banner-clip">
+      <div class="sim-banner-inner">
+        <span>🧪 当前显示为<strong>模拟推演</strong>数据（非实时行情）</span>
+        <button class="sim-exit-btn" id="btn-banner-exit-sim" type="button">恢复实时</button>
+      </div>
     </div>
   </div>
 
-  <!-- Live Market Ticker Ribbon (Always Visible, Click any chip for Provenance) -->
+  <!-- Live Market Ticker Ribbon -->
   <div class="ticker-strip" id="ticker-strip" aria-label="核心汇率实时报价条">
     <div class="ticker-track" id="ticker-track"></div>
   </div>
@@ -81,7 +93,7 @@
           <span class="regime-badge" id="regime-badge">加载中…</span>
         </div>
 
-        <!-- System Daily Conclusion (What the system can judge, don't leave to the user) -->
+        <!-- System Daily Conclusion -->
         <div class="verdict-banner" id="daily-verdict-banner"></div>
 
         <div class="thermo-grid">
@@ -151,7 +163,7 @@
         <div class="trend-verdict-box" id="trend-verdict-box"></div>
       </article>
 
-      <!-- Smart Alerts (Only show triggered rules by default; tap to view all 5 & tap again to collapse) -->
+      <!-- Smart Alerts -->
       <article class="surface-card">
         <div class="card-head" style="margin-bottom:8px;">
           <div>
@@ -172,10 +184,14 @@
           </div>
           <span class="chevron" aria-hidden="true">▾</span>
         </button>
-        <div class="disclosure-body" id="body-factors" hidden>
-          <p class="section-lead">点击任意指标卡片即可查看官方发布机构、截点日期与原始核验链接：</p>
-          <div class="dim-bars" id="dim-bars"></div>
-          <div class="factor-grid" id="factor-grid"></div>
+        <div class="collapse-wrap" id="body-factors" aria-hidden="true">
+          <div class="collapse-inner">
+            <div class="disclosure-body">
+              <p class="section-lead">点击任意指标卡片即可查看官方发布机构、截点日期与原始核验链接：</p>
+              <div class="dim-bars" id="dim-bars"></div>
+              <div class="factor-grid" id="factor-grid"></div>
+            </div>
+          </div>
         </div>
       </article>
 
@@ -188,58 +204,62 @@
           </div>
           <span class="chevron" aria-hidden="true">▾</span>
         </button>
-        <div class="disclosure-body" id="body-sandbox" hidden>
-          <div class="sandbox-toolbar">
-            <span class="sub-hint">点击场景模拟，再点一次恢复实时：</span>
-            <button class="text-btn" id="btn-reset-whatif" type="button" hidden>恢复实时</button>
-          </div>
+        <div class="collapse-wrap" id="body-sandbox" aria-hidden="true">
+          <div class="collapse-inner">
+            <div class="disclosure-body">
+              <div class="sandbox-toolbar">
+                <span class="sub-hint">点击场景模拟，再点一次恢复实时：</span>
+                <button class="text-btn" id="btn-reset-whatif" type="button" hidden>恢复实时</button>
+              </div>
 
-          <div class="preset-row" id="whatif-presets">
-            <button class="preset-chip" data-preset="fxrrr8" type="button">外汇存准再升→8%</button>
-            <button class="preset-chip" data-preset="fedcut" type="button">美联储转降息·DXY 97.5</button>
-            <button class="preset-chip" data-preset="dxy109" type="button">强美元冲109·关税升级</button>
-            <button class="preset-chip" data-preset="fxrrr4" type="button">外汇存准回调→4%</button>
-          </div>
+              <div class="preset-row" id="whatif-presets">
+                <button class="preset-chip" data-preset="fxrrr8" type="button">外汇存准再升→8%</button>
+                <button class="preset-chip" data-preset="fedcut" type="button">美联储转降息·DXY 97.5</button>
+                <button class="preset-chip" data-preset="dxy109" type="button">强美元冲109·关税升级</button>
+                <button class="preset-chip" data-preset="fxrrr4" type="button">外汇存准回调→4%</button>
+              </div>
 
-          <div class="slider-stack">
-            <label class="slider-item">
-              <div class="slider-meta">
-                <span>美元指数 DXY</span>
-                <strong class="mono" id="val-sim-dxy">106.3</strong>
+              <div class="slider-stack">
+                <label class="slider-item">
+                  <div class="slider-meta">
+                    <span>美元指数 DXY</span>
+                    <strong class="mono" id="val-sim-dxy">106.3</strong>
+                  </div>
+                  <input type="range" id="sim-dxy" min="94" max="112" step="0.2" value="106.3" />
+                </label>
+                <label class="slider-item">
+                  <div class="slider-meta">
+                    <span>中美 10Y 国债利差 (%)</span>
+                    <strong class="mono" id="val-sim-spread">-3.50%</strong>
+                  </div>
+                  <input type="range" id="sim-spread" min="-4.2" max="-1.2" step="0.05" value="-3.50" />
+                </label>
+                <label class="slider-item">
+                  <div class="slider-meta">
+                    <span>银行月度结售汇顺逆差 (亿美元)</span>
+                    <strong class="mono" id="val-sim-settle">+532亿</strong>
+                  </div>
+                  <input type="range" id="sim-settle" min="-400" max="800" step="10" value="532" />
+                </label>
+                <label class="slider-item">
+                  <div class="slider-meta">
+                    <span>中间价影子偏离度 (+托底 / -防升值, bp)</span>
+                    <strong class="mono" id="val-sim-dev">+65 bp</strong>
+                  </div>
+                  <input type="range" id="sim-dev" min="-350" max="1200" step="10" value="65" />
+                </label>
+                <label class="slider-item">
+                  <div class="slider-meta">
+                    <span>CFETS 一篮子汇率指数</span>
+                    <strong class="mono" id="val-sim-cfets">106.2</strong>
+                  </div>
+                  <input type="range" id="sim-cfets" min="95" max="110" step="0.2" value="106.2" />
+                </label>
               </div>
-              <input type="range" id="sim-dxy" min="94" max="112" step="0.2" value="106.3" />
-            </label>
-            <label class="slider-item">
-              <div class="slider-meta">
-                <span>中美 10Y 国债利差 (%)</span>
-                <strong class="mono" id="val-sim-spread">-3.50%</strong>
-              </div>
-              <input type="range" id="sim-spread" min="-4.2" max="-1.2" step="0.05" value="-3.50" />
-            </label>
-            <label class="slider-item">
-              <div class="slider-meta">
-                <span>银行月度结售汇顺逆差 (亿美元)</span>
-                <strong class="mono" id="val-sim-settle">+532亿</strong>
-              </div>
-              <input type="range" id="sim-settle" min="-400" max="800" step="10" value="532" />
-            </label>
-            <label class="slider-item">
-              <div class="slider-meta">
-                <span>中间价影子偏离度 (+托底 / -防升值, bp)</span>
-                <strong class="mono" id="val-sim-dev">+65 bp</strong>
-              </div>
-              <input type="range" id="sim-dev" min="-350" max="1200" step="10" value="65" />
-            </label>
-            <label class="slider-item">
-              <div class="slider-meta">
-                <span>CFETS 一篮子汇率指数</span>
-                <strong class="mono" id="val-sim-cfets">106.2</strong>
-              </div>
-              <input type="range" id="sim-cfets" min="95" max="110" step="0.2" value="106.2" />
-            </label>
-          </div>
 
-          <div class="sim-output-box" id="sim-output-box"></div>
+              <div class="sim-output-box" id="sim-output-box"></div>
+            </div>
+          </div>
         </div>
       </article>
 
@@ -252,31 +272,35 @@
           </div>
           <span class="chevron" aria-hidden="true">▾</span>
         </button>
-        <div class="disclosure-body" id="body-backtest" hidden>
-          <div class="stat-pill-row">
-            <div class="stat-mini">
-              <span>本温度计准度</span>
-              <strong class="mono text-jade">r = +0.72</strong>
-            </div>
-            <div class="stat-mini">
-              <span>只看美债利差(2026)</span>
-              <strong class="mono text-crimson">r = -0.85</strong>
-            </div>
-            <div class="stat-mini">
-              <span>政策拐点命中</span>
-              <strong class="mono text-gold">3 / 3 次</strong>
+        <div class="collapse-wrap" id="body-backtest" aria-hidden="true">
+          <div class="collapse-inner">
+            <div class="disclosure-body">
+              <div class="stat-pill-row">
+                <div class="stat-mini">
+                  <span>本温度计准度</span>
+                  <strong class="mono text-jade">r = +0.72</strong>
+                </div>
+                <div class="stat-mini">
+                  <span>只看美债利差(2026)</span>
+                  <strong class="mono text-crimson">r = -0.85</strong>
+                </div>
+                <div class="stat-mini">
+                  <span>政策拐点命中</span>
+                  <strong class="mono text-gold">3 / 3 次</strong>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="canvas-backtest" width="640" height="268"></canvas>
+              </div>
+              <div class="chart-legend">
+                <span><i class="dot" style="background:#d9a84e"></i>RERT 综合温度(℃)</span>
+                <span><i class="dot" style="background:#5ba4e5"></i>传统外部 T1(℃)</span>
+                <span><i class="dot" style="background:#e85560"></i>PIT 政策张力</span>
+              </div>
+              <div class="milestone-list" id="milestone-list"></div>
+              <p class="regime-explain" id="regime-explain"></p>
             </div>
           </div>
-          <div class="chart-box">
-            <canvas id="canvas-backtest" width="640" height="268"></canvas>
-          </div>
-          <div class="chart-legend">
-            <span><i class="dot" style="background:#d9a84e"></i>RERT 综合温度(℃)</span>
-            <span><i class="dot" style="background:#5ba4e5"></i>传统外部 T1(℃)</span>
-            <span><i class="dot" style="background:#e85560"></i>PIT 政策张力</span>
-          </div>
-          <div class="milestone-list" id="milestone-list"></div>
-          <p class="regime-explain" id="regime-explain"></p>
         </div>
       </article>
     </section>
@@ -317,7 +341,6 @@
         <div class="canal-detail-box" id="canal-detail-box"></div>
       </article>
 
-      <!-- 4-Tier FX Reserves Stress Test -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -332,7 +355,6 @@
         </div>
       </article>
 
-      <!-- Mundell Trilemma: China vs Japan 2026 -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -351,7 +373,6 @@
         </div>
       </article>
 
-      <!-- Empirical Audit of 汇率.docx (Collapsible for calm reading) -->
       <article class="surface-card disclosure-card" id="card-audit">
         <button class="disclosure-trigger" data-toggle-section="audit" type="button" aria-expanded="false">
           <div class="dt-left">
@@ -360,15 +381,18 @@
           </div>
           <span class="chevron" aria-hidden="true">▾</span>
         </button>
-        <div class="disclosure-body" id="body-audit" hidden>
-          <div class="audit-list" id="audit-list"></div>
+        <div class="collapse-wrap" id="body-audit" aria-hidden="true">
+          <div class="collapse-inner">
+            <div class="disclosure-body">
+              <div class="audit-list" id="audit-list"></div>
+            </div>
+          </div>
         </div>
       </article>
     </section>
 
     <!-- TAB 3: 存准 · 外汇存款准备金率与 6 级连锁反应 -->
     <section class="tab-panel" id="tab-rrr" data-tab="rrr">
-      <!-- Headline Event Spotlight -->
       <article class="surface-card spotlight-rrr-card">
         <div class="card-head">
           <div>
@@ -409,12 +433,13 @@
           <span>查看 2021–2026 历次 6 轮调整明细与查证链接</span>
           <span class="chevron" aria-hidden="true">▾</span>
         </button>
-        <div class="disclosure-body" id="body-rrr-history" hidden>
-          <div class="rrr-timeline" id="rrr-timeline"></div>
+        <div class="collapse-wrap" id="body-rrr-history" aria-hidden="true">
+          <div class="collapse-inner">
+            <div class="rrr-timeline" id="rrr-timeline"></div>
+          </div>
         </div>
       </article>
 
-      <!-- Interactive 6-Stage Causal Chain Reaction Engine -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -432,7 +457,6 @@
         <div class="chain-inspector" id="chain-inspector"></div>
       </article>
 
-      <!-- PBOC Full Counter-Cyclical Toolbox -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -446,7 +470,6 @@
 
     <!-- TAB 4: 报道 · 全球权威报道拆解与公开数据查证 -->
     <section class="tab-panel" id="tab-news" data-tab="news">
-      <!-- NLP Sentiment Telemetry -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -457,14 +480,11 @@
         </div>
 
         <div class="nlp-kpi-row" id="nlp-kpi-row"></div>
-
         <div class="filter-row" id="news-filter-row"></div>
-
         <div class="news-feed" id="news-feed"></div>
         <button class="secondary-btn full-width-btn" id="btn-news-more" type="button" hidden>展开更多报道</button>
       </article>
 
-      <!-- Full Data Provenance & Transparency Verification Directory -->
       <article class="surface-card disclosure-card" id="card-provenance">
         <button class="disclosure-trigger" data-toggle-section="provenance" type="button" aria-expanded="false">
           <div class="dt-left">
@@ -473,15 +493,18 @@
           </div>
           <span class="chevron" aria-hidden="true">▾</span>
         </button>
-        <div class="disclosure-body" id="body-provenance" hidden>
-          <div class="provenance-list" id="provenance-directory"></div>
+        <div class="collapse-wrap" id="body-provenance" aria-hidden="true">
+          <div class="collapse-inner">
+            <div class="disclosure-body">
+              <div class="provenance-list" id="provenance-directory"></div>
+            </div>
+          </div>
         </div>
       </article>
     </section>
 
-    <!-- TAB 5: 风控 · 2027 推演、投资剧本与盈亏平衡测算器 -->
+    <!-- TAB 5: 风控 · 换汇测算器、投资剧本与 2027 推演 -->
     <section class="tab-panel" id="tab-strategy" data-tab="strategy">
-      <!-- Interactive USD Deposit vs RMB Breakeven Calculator (High-frequency tool placed first!) -->
       <article class="surface-card calc-card" id="calc-section">
         <div class="card-head">
           <div>
@@ -528,7 +551,6 @@
         <div class="calc-result-box" id="calc-result-box"></div>
       </article>
 
-      <!-- Role-Based Investment Playbook -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -547,7 +569,6 @@
         <div class="playbook-content" id="playbook-content"></div>
       </article>
 
-      <!-- 2027 3-Scenario Quantitative Matrix -->
       <article class="surface-card">
         <div class="card-head">
           <div>
@@ -558,7 +579,6 @@
         <div class="scenario-stack" id="scenario-stack"></div>
       </article>
 
-      <!-- Five Hard Risk Redlines & Disclaimer -->
       <article class="surface-card risk-card">
         <div class="card-head">
           <div>
@@ -577,31 +597,41 @@
   <!-- Sticky iOS Bottom 5-Tab Navigation Bar -->
   <nav class="bottom-nav" aria-label="主功能导航">
     <button class="nav-item active" data-target="overview" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10l4.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+      <span class="nav-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10l4.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+      </span>
       <span>总览</span>
     </button>
     <button class="nav-item" data-target="canal" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 6c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+      <span class="nav-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 6c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+      </span>
       <span>水闸</span>
     </button>
     <button class="nav-item" data-target="rrr" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      <span class="nav-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      </span>
       <span>存准</span>
     </button>
     <button class="nav-item" data-target="news" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+      <span class="nav-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+      </span>
       <span>报道</span>
     </button>
     <button class="nav-item" data-target="strategy" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="nav-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
       <span>风控</span>
     </button>
   </nav>
 
-  <!-- Data Provenance Bottom Sheet Modal -->
-  <div class="sheet-backdrop" id="provenance-modal" hidden>
+  <!-- Data Provenance Bottom Sheet Modal (Always mounted for smooth rise/recede + swipe-to-dismiss) -->
+  <div class="sheet-backdrop" id="provenance-modal" aria-hidden="true">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="prov-title">
-      <div class="sheet-handle"></div>
+      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
       <div class="sheet-head">
         <div>
           <span class="sub-hint">数据来源与官方核验</span>
@@ -614,9 +644,9 @@
   </div>
 
   <!-- Settings & Dual-Track Cloud Sync Sheet -->
-  <div class="sheet-backdrop" id="settings-modal" hidden>
+  <div class="sheet-backdrop" id="settings-modal" aria-hidden="true">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div class="sheet-handle"></div>
+      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
       <div class="sheet-head">
         <div>
           <span class="sub-hint">自动同步与高级选项</span>

@@ -1,10 +1,27 @@
 /* ==========================================================================
-   RMB FX RADAR — Retina-Aware Pure Canvas Charts & Gauges
-   Zero external CDN dependency · Instant rendering on iPhone Safari
+   RMB FX RADAR — Retina-Aware Interruptible Spring Canvas Engine
+   Zero external CDN dependency · 60/120fps rAF interpolation · 1:1 slider drag
+   Automatically honors prefers-reduced-motion: reduce
    ========================================================================== */
 
 window.FXCharts = (function () {
   'use strict';
+
+  const animState = {
+    rert: { cur: null, raf: 0 },
+    pit: { cur: null, raf: 0 },
+  };
+
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  // Unified Apple ease-out spring curve (matches CSS --ease-spring cubic-bezier(0.22, 1, 0.36, 1))
+  function easeSpringOut(t) {
+    return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3.2);
+  }
 
   function themeColors() {
     const cs = getComputedStyle(document.documentElement);
@@ -23,17 +40,23 @@ window.FXCharts = (function () {
 
   function prepCanvas(canvas, logicalW, logicalH) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    canvas.width = logicalW * dpr;
-    canvas.height = logicalH * dpr;
+    const targetW = Math.round(logicalW * dpr);
+    const targetH = Math.round(logicalH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, logicalW, logicalH);
     return ctx;
   }
 
-  // 1. RERT Semi-Circular Thermometer Gauge (0 - 100°C) — zero overlap with center readout
-  function drawRertGauge(canvas, rertValue, zoneColor) {
-    if (!canvas) return;
+  // -------------------------------------------------------------------------
+  // 1. RERT Semi-Circular Thermometer Gauge (0 - 100°C) — Interruptible Glide
+  // -------------------------------------------------------------------------
+
+  function renderRertFrame(canvas, rertValue, zoneColor) {
     const W = 320, H = 204;
     const ctx = prepCanvas(canvas, W, H);
     const c = themeColors();
@@ -43,7 +66,6 @@ window.FXCharts = (function () {
     const r = 108;
     const startA = Math.PI;
 
-    // 5 colored thermal segments: 0-25 (red), 25-42 (ice), 42-58 (jade), 58-75 (gold), 75-100 (amber)
     const segs = [
       [0, 25, c.crimson],
       [25, 42, c.ice],
@@ -64,7 +86,6 @@ window.FXCharts = (function () {
       ctx.stroke();
     });
 
-    // Active filled arc up to rertValue
     const clamped = Math.max(0, Math.min(100, rertValue));
     const valAngle = startA + (clamped / 100) * Math.PI;
     ctx.globalAlpha = 1;
@@ -75,7 +96,7 @@ window.FXCharts = (function () {
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Subtle 50° neutral divider tick on the arc
+    // Subtle 50° neutral divider tick
     const midA = startA + 0.5 * Math.PI;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(midA) * (r - 12), cy + Math.sin(midA) * (r - 12));
@@ -86,7 +107,7 @@ window.FXCharts = (function () {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Scale tick labels
+    // Scale labels
     ctx.fillStyle = c.muted;
     ctx.font = '600 10px -apple-system, BlinkMacSystemFont, monospace';
     ctx.textAlign = 'center';
@@ -97,7 +118,7 @@ window.FXCharts = (function () {
       ctx.fillText(t === 50 ? '50°平衡' : `${t}°`, tx, ty);
     });
 
-    // Outer directional indicator orb + short pointer tick on the arc (never crosses center text!)
+    // Outer directional indicator orb + short pointer tick (zero overlap with center number)
     const px = cx + Math.cos(valAngle) * r;
     const py = cy + Math.sin(valAngle) * r;
     const tipX = cx + Math.cos(valAngle) * (r - 15);
@@ -124,7 +145,7 @@ window.FXCharts = (function () {
     ctx.fillStyle = c.text;
     ctx.fill();
 
-    // Spotless Center Temperature Readout
+    // Center Temperature Readout
     ctx.fillStyle = c.text;
     ctx.font = '700 40px "SF Mono", ui-monospace, monospace';
     ctx.textAlign = 'center';
@@ -145,9 +166,47 @@ window.FXCharts = (function () {
     ctx.fillText('升温走强 (升值过热) →', W - 18, H - 10);
   }
 
-  // 2. PIT Bidirectional Policy Intervention Tension Bar (-100 to +100)
-  function drawPitBar(canvas, pitVal) {
+  function drawRertGauge(canvas, targetValue, zoneColor, opts = {}) {
     if (!canvas) return;
+    const st = animState.rert;
+    if (st.raf) {
+      cancelAnimationFrame(st.raf);
+      st.raf = 0;
+    }
+
+    const immediate = Boolean(opts.immediate) || prefersReducedMotion();
+    const fromVal = st.cur === null ? Math.max(0, targetValue - 14) : st.cur;
+
+    if (immediate || Math.abs(targetValue - fromVal) < 0.05) {
+      st.cur = targetValue;
+      renderRertFrame(canvas, targetValue, zoneColor);
+      return;
+    }
+
+    const duration = opts.duration || 320;
+    const startTs = performance.now();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTs) / duration);
+      const eased = easeSpringOut(t);
+      const val = fromVal + (targetValue - fromVal) * eased;
+      st.cur = val;
+      renderRertFrame(canvas, val, zoneColor);
+      if (t < 1) {
+        st.raf = requestAnimationFrame(step);
+      } else {
+        st.cur = targetValue;
+        st.raf = 0;
+      }
+    }
+    st.raf = requestAnimationFrame(step);
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. PIT Bidirectional Policy Intervention Tension Bar (-100 to +100)
+  // -------------------------------------------------------------------------
+
+  function renderPitFrame(canvas, pitVal) {
     const W = 300, H = 56;
     const ctx = prepCanvas(canvas, W, H);
     const c = themeColors();
@@ -158,12 +217,10 @@ window.FXCharts = (function () {
     const barW = W - padX * 2;
     const midX = padX + barW / 2;
 
-    // Background track
     ctx.fillStyle = 'rgba(130, 148, 175, 0.16)';
     roundRect(ctx, padX, barY, barW, barH, 7);
     ctx.fill();
 
-    // Threshold zone shading: <= -55 (crimson) & >= +55 (amber)
     const xNeg55 = padX + ((100 - 55) / 200) * barW;
     const xPos55 = padX + ((100 + 55) / 200) * barW;
 
@@ -175,7 +232,6 @@ window.FXCharts = (function () {
     roundRect(ctx, xPos55, barY, padX + barW - xPos55, barH, 7);
     ctx.fill();
 
-    // Active fill from 0 to pitVal
     const clamped = Math.max(-100, Math.min(100, pitVal));
     const px = padX + ((clamped + 100) / 200) * barW;
     const fillCol = clamped <= -55 ? c.crimson : clamped >= 55 ? c.amber : clamped >= 0 ? c.gold : c.ice;
@@ -185,7 +241,6 @@ window.FXCharts = (function () {
     const w0 = Math.max(2, Math.abs(px - midX));
     ctx.fillRect(x0, barY + 2, w0, barH - 4);
 
-    // Center & threshold markers
     ctx.strokeStyle = c.muted;
     ctx.lineWidth = 1;
     [xNeg55, midX, xPos55].forEach((mx) => {
@@ -195,14 +250,12 @@ window.FXCharts = (function () {
       ctx.stroke();
     });
 
-    // Marker labels (-55, +55)
     ctx.fillStyle = c.muted;
     ctx.font = '600 9.5px monospace';
     ctx.textAlign = 'center';
     ctx.fillText('-55红线', xNeg55, barY - 7);
     ctx.fillText('+55刹车', xPos55, barY - 7);
 
-    // Current needle dot
     ctx.beginPath();
     ctx.arc(px, barY + barH / 2, 6, 0, Math.PI * 2);
     ctx.fillStyle = c.text;
@@ -212,7 +265,45 @@ window.FXCharts = (function () {
     ctx.stroke();
   }
 
-  // 3. 2024-2026 Historical Backtest Chart (RERT vs External T1 vs Scaled PIT)
+  function drawPitBar(canvas, targetPit, opts = {}) {
+    if (!canvas) return;
+    const st = animState.pit;
+    if (st.raf) {
+      cancelAnimationFrame(st.raf);
+      st.raf = 0;
+    }
+
+    const immediate = Boolean(opts.immediate) || prefersReducedMotion();
+    const fromVal = st.cur === null ? 0 : st.cur;
+
+    if (immediate || Math.abs(targetPit - fromVal) < 0.1) {
+      st.cur = targetPit;
+      renderPitFrame(canvas, targetPit);
+      return;
+    }
+
+    const duration = opts.duration || 280;
+    const startTs = performance.now();
+
+    function step(now) {
+      const t = Math.min(1, (now - startTs) / duration);
+      const val = fromVal + (targetPit - fromVal) * easeSpringOut(t);
+      st.cur = val;
+      renderPitFrame(canvas, val);
+      if (t < 1) {
+        st.raf = requestAnimationFrame(step);
+      } else {
+        st.cur = targetPit;
+        st.raf = 0;
+      }
+    }
+    st.raf = requestAnimationFrame(step);
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. 2024-2026 Historical Backtest Chart
+  // -------------------------------------------------------------------------
+
   function drawBacktestChart(canvas, rows) {
     if (!canvas || !rows || !rows.length) return;
     const W = 640, H = 268;
@@ -226,7 +317,6 @@ window.FXCharts = (function () {
     const xAt = (i) => pad.l + (i / Math.max(1, rows.length - 1)) * pw;
     const yAt = (v) => pad.t + ((100 - v) / 100) * ph;
 
-    // Horizontal grid & neutral 50°C band
     ctx.strokeStyle = c.border;
     ctx.lineWidth = 1;
     [0, 25, 50, 75, 100].forEach((val) => {
@@ -242,7 +332,6 @@ window.FXCharts = (function () {
       ctx.fillText(`${val}°`, pad.l - 6, y + 3);
     });
 
-    // Subtle 50°C neutral dashed line
     ctx.save();
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = c.muted;
@@ -268,12 +357,10 @@ window.FXCharts = (function () {
       ctx.restore();
     }
 
-    // Plot External T1 (ice dashed), Scaled PIT ((pit+100)/2 crimson), Dynamic RERT (gold solid)
     plotLine((r) => r.t1, c.ice, 2, true);
     plotLine((r) => (r.pit + 100) / 2, c.crimson, 2, false);
     plotLine((r) => r.rert, c.gold, 2.8, false);
 
-    // Highlight 3 landmark inflection points & X-axis labels
     rows.forEach((r, i) => {
       const x = xAt(i);
       const yR = yAt(r.rert);
@@ -306,7 +393,10 @@ window.FXCharts = (function () {
     });
   }
 
+  // -------------------------------------------------------------------------
   // 4. 2021-2026 FX Deposit RRR Step-Line & USD/CNY Response Chart
+  // -------------------------------------------------------------------------
+
   function drawRrrHistoryChart(canvas, history) {
     if (!canvas || !history || !history.length) return;
     const W = 640, H = 232;
@@ -318,10 +408,9 @@ window.FXCharts = (function () {
     const ph = H - pad.t - pad.b;
 
     const xAt = (i) => pad.l + ((i + 0.5) / history.length) * pw;
-    const yRrr = (v) => pad.t + ((10 - v) / 7) * ph; // 3% to 10%
-    const yFx = (v) => pad.t + ((7.5 - v) / 1.4) * ph; // 6.1 to 7.5
+    const yRrr = (v) => pad.t + ((10 - v) / 7) * ph;
+    const yFx = (v) => pad.t + ((7.5 - v) / 1.4) * ph;
 
-    // Grid
     ctx.strokeStyle = c.border;
     ctx.lineWidth = 1;
     [4, 6, 8, 10].forEach((rVal) => {
@@ -345,7 +434,6 @@ window.FXCharts = (function () {
       ctx.fillText(fx.toFixed(1), W - pad.r + 6, y + 3);
     });
 
-    // RRR bars
     const bw = Math.min(34, (pw / history.length) * 0.42);
     history.forEach((h, i) => {
       const x = xAt(i);
@@ -369,7 +457,6 @@ window.FXCharts = (function () {
       ctx.fillText(h.effective.slice(0, 7), x, H - 12);
     });
 
-    // USD/CNY Before (jade) & 1M After (ice)
     function plotFx(key, col) {
       ctx.beginPath();
       history.forEach((h, i) => {
@@ -393,21 +480,10 @@ window.FXCharts = (function () {
     plotFx('usdcny_1m', c.ice);
   }
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
+  // -------------------------------------------------------------------------
+  // 5. Recent 1-Week / 2-Week Daily RERT Temperature vs RMB Strength Chart
+  // -------------------------------------------------------------------------
 
-  // 5. Recent 1-Week / 2-Week Daily RERT Temperature vs USD/CNY Dual-Axis Chart
   function drawRecentThermoChart(canvas, rows) {
     if (!canvas || !rows || rows.length < 2) return;
     const W = 640, H = 220;
@@ -431,10 +507,8 @@ window.FXCharts = (function () {
 
     const xAt = (i) => pad.l + (i / (rows.length - 1)) * pw;
     const yR = (v) => pad.t + ((maxR - v) / spanR) * ph;
-    // Unified direction: UP = stronger RMB (lower USD/CNY), DOWN = weaker RMB (higher USD/CNY)
     const yF = (v) => pad.t + ((v - minF) / spanF) * ph;
 
-    // Horizontal gridlines (4 ticks)
     ctx.strokeStyle = c.border;
     ctx.lineWidth = 1;
     for (let t = 0; t <= 3; t++) {
@@ -450,14 +524,12 @@ window.FXCharts = (function () {
       ctx.textAlign = 'right';
       ctx.fillText(`${rv.toFixed(0)}°`, pad.l - 6, y + 3);
 
-      // Right axis inverted: top tick is minF (stronger RMB), bottom tick is maxF (weaker RMB)
       const fv = maxF - (spanF * t) / 3;
       ctx.fillStyle = c.jade;
       ctx.textAlign = 'left';
       ctx.fillText(fv.toFixed(3), W - pad.r + 6, y + 3);
     }
 
-    // 50°C neutral dashed line if inside chart range
     if (50 >= minR && 50 <= maxR) {
       const y50 = yR(50);
       ctx.save();
@@ -474,7 +546,6 @@ window.FXCharts = (function () {
       ctx.restore();
     }
 
-    // Subtle area fill under RERT curve
     ctx.beginPath();
     rows.forEach((r, i) => {
       const x = xAt(i), y = yR(r.rert);
@@ -490,7 +561,6 @@ window.FXCharts = (function () {
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // USD/CNY dashed line (jade)
     ctx.save();
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -504,7 +574,6 @@ window.FXCharts = (function () {
     ctx.stroke();
     ctx.restore();
 
-    // RERT solid line (gold)
     ctx.beginPath();
     rows.forEach((r, i) => {
       const x = xAt(i), y = yR(r.rert);
@@ -516,7 +585,6 @@ window.FXCharts = (function () {
     ctx.lineJoin = 'round';
     ctx.stroke();
 
-    // Dots, start/end value labels & X-axis dates
     rows.forEach((r, i) => {
       const x = xAt(i), y = yR(r.rert);
       ctx.beginPath();
@@ -539,6 +607,20 @@ window.FXCharts = (function () {
         ctx.fillText(r.date.slice(5), x, H - 11);
       }
     });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   }
 
   return {
