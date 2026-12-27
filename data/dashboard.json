@@ -2,8 +2,8 @@
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2026-12-27 07:27:20 UTC",
-    "generated_cst": "2026-12-27 15:27 CST",
+    "generated_utc": "2026-12-27 10:33:51 UTC",
+    "generated_cst": "2026-12-27 18:33 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
@@ -88,7 +88,7 @@
     "hk_dep_yoy": 14.28,
     "cfets": 106.19,
     "swap_1y": -1880.0,
-    "news_score": 0.32,
+    "news_score": 0.312,
     "avg_3m_settlement": 485.0,
     "beta_180d": 0.066
   },
@@ -110,13 +110,13 @@
       "T1": 22.1,
       "T2": 64.8,
       "T3": 60.6,
-      "T4": 68.4
+      "T4": 68.3
     },
     "contributions": {
       "T1": -4.18,
       "T2": 6.66,
       "T3": 2.65,
-      "T4": 2.76
+      "T4": 2.74
     },
     "z_scores": {
       "dxy": -1.085,
@@ -130,7 +130,7 @@
       "hk_dep_yoy": 0.928,
       "cfets": 2.063,
       "swap_1y": 0.267,
-      "news_score": 0.32
+      "news_score": 0.312
     },
     "pit_components": {
       "phi_fix": 0.56,
