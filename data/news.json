@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-28 08:24 UTC",
+  "updated_utc": "2026-12-28 11:58 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -180,19 +180,6 @@
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
-      "title": "券商竞逐结售汇业务资格，国际化补上“汇兑一环” - 中国基金报",
-      "source": "中国基金报",
-      "category": "media_zh",
-      "published": "2026-12-21 12:39 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4wTFhvYVZzeGFGSkl2UU9sRFFRMVhBNXVKWmJqcWQ0T3RNOXdKall2MmV3Q2JPQ25lMHFLWDhXbDh6anJoZG5JSzF3Q20ySlc3RjBqRlk0elQ3ZldaWHk2bTZiVWlnYlZhZ0ZsVHJEZlZFQWdtbzFPNlZ3?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T2",
-      "dimension_cn": "T2 跨境资金与收支",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
       "title": "2026年人民币汇率升超4%，跨境卖家如何守住利润？ - 搜狐网",
       "source": "搜狐网",
       "category": "media_zh",
@@ -219,6 +206,19 @@
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
+      "title": "券商竞逐结售汇业务资格，国际化补上“汇兑一环” - 中国基金报",
+      "source": "中国基金报",
+      "category": "media_zh",
+      "published": "2026-12-21 12:39 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4wTFhvYVZzeGFGSkl2UU9sRFFRMVhBNXVKWmJqcWQ0T3RNOXdKall2MmV3Q2JPQ25lMHFLWDhXbDh6anJoZG5JSzF3Q20ySlc3RjBqRlk0elQ3ZldaWHk2bTZiVWlnYlZhZ0ZsVHJEZlZFQWdtbzFPNlZ3?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T2",
+      "dimension_cn": "T2 跨境资金与收支",
+      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
+    },
+    {
       "title": "人民币汇率或被低估| 牛津经济研究院 - Oxford Economics",
       "source": "Oxford Economics",
       "category": "media_zh",
@@ -232,17 +232,17 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "人民币汇率中间价报6.7060，升值23个基点 - 中华网财经",
-      "source": "中华网财经",
+      "title": "中国人民银行发布关于人民币汇率的政策立场 - 新华网",
+      "source": "新华网",
       "category": "media_zh",
-      "published": "2026-12-22 06:37 UTC",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE80MkpGQ2Y5WUZZNl9nSy02Snh2TFB2dTJ5STFRczBKQzZMT1B0U3FZSEZaRkFqYUlab3lkMnB6Nm9Ca29RVlBjOFBVck1pUFBjUVRiXzFlUng1UTFuOGpyWEJqcjNXM3NHQ0hxUlVsVWRwb1E?oc=5",
+      "published": "2026-10-08 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNdi1kNWc5WEE3MDVVeURlN1NBTGV4Q3lkNE50OVJTTmtfTlphcnVsVWtocVdxR3F2MmxmR19rc2J3d0EwRXNkNExxZGN0NUUza3hpX2x5bHVRZnlUd0VEX21wRnVDbUpjTTQtMHFoTlNFMjFqX2hYZUlMZ3dFLS1ydndR?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "United States Dollar - Chinese Yuan (USD - CNY) Exchange Rate - Business Insider",
@@ -250,6 +250,19 @@
       "category": "media_en",
       "published": "2026-12-24 18:27 UTC",
       "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBiU1NkMEVuYmR6YXV5TTJhMHYybVdjRmpWdldsVWZGQmVkZkxfR0RyR3ZPXy12RDQxVDRUNEtWU05jUnFOMUdGV2lrQlQ2RnBlSkxJWnFaOWxvVllyV0V4U3lOUTQzYVdVUkE?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "US Dollar and Chinese Yuan Edge Down on Belarusian Currency and Stock Exchange - REFORM.news",
+      "source": "REFORM.news",
+      "category": "media_en",
+      "published": "2026-12-28 10:24 UTC",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQb1lMcGF0TWMzZVdJUzdLdjR0RUdQQUNfd2lZcGtRRG93RlNqakZDbmRZenVXa3hvZ1lBdXNtUm9TLUd0a1hDejJvWFhMblJoODVHV3g5ZzJzU0N4aTB0NHZHaDBVNnVzdThkUkVsVl9FUE1xLXlIRW41YlMwRVRKZVRMZmJqbmllYjJWN19UNW9MSzViTFV6UlpDeENUb3NQNHFJTdIBqgFBVV95cUxOUnIzZzBWUV84RXYtMWowdlhGSnJQeUFYTVNwalhEdUlTN2diMDJneGRwZlZmU2k3bkNhVlFsSWUzSlNmU1hhTGsxSEVGd3RwamNEUkNrcjFLUXlZd1FMVTl2R19oNFI3Q1drbHVkLWMycl9FYmZWUVpFR0NMQ3VZUWc3TFZfRkVRRHlrUkxKd21wckJJNUdCREgtYW43cFRZSi1nT1lLSi1nUQ?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
@@ -360,19 +373,6 @@
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "PBOC is expected to set the USD/CNY reference rate at 6.7071 – Reuters estimate - investingLive",
-      "source": "investingLive",
-      "category": "media_en",
-      "published": "2026-12-23 00:24 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOME0xQkZLRXoyOFRVVG00WURPS2dnbTVnUDdMRGphcUdKSXhBTGF4ZVZPc2gtQm8yOU5BQk1kSUhSQWZMcndGRWpOdWJCRzRYeDd0dVc4TjdOc2xRMDNlZG4yeWJlNGRBMnlkRHJ0ajcxcHYxZHlXRDQ1UE8tNjFWNjZOdU9wa1RhQVk1MEJ4QkRhU0lOUVVld2ZPbmpYNWpWeFdDMVBQVlpfTEJ4UVlwcEJObUhfMFRfcFE?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "Federal Reserve issues FOMC statement",
