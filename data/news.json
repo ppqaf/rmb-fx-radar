@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-28 11:58 UTC",
+  "updated_utc": "2026-12-28 19:38 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -154,19 +154,6 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "国泰海通宏观首席分析师于博：美联储加息或止于明年3月 ，人民币汇率有望“稳中有升” - 每日经济新闻",
-      "source": "每日经济新闻",
-      "category": "media_zh",
-      "published": "2026-12-27 16:19 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9qTFdveGpOaXgtdExtZHBVNlp0elFZX3lRX0lPbVE3aXY4dXgzdnhRbHEydnlsQVlqNVhqcGV3TERSRHZKVkpKcVlNbHhITEJET1FtTlBIa25pWVctNWNwVWVZVmEyZw?oc=5",
-      "score": -0.5,
-      "polarity": "bearish_rmb",
-      "polarity_cn": "偏空/抑制升值",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "外生利差与强美元渠道：通过美债收益率与美元指数（DXY）施压 T1 外部维度，影响中美10Y利差与1Y掉期点贴水深度。"
-    },
-    {
       "title": "央行上调金融机构外汇存款准备金率 - 人民日报",
       "source": "人民日报",
       "category": "media_zh",
@@ -175,6 +162,19 @@
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
+    },
+    {
+      "title": "【财经分析】上调外汇存款准备金率，央行缘何出手稳汇率- 中国金融信息网 - 中国金融信息网",
+      "source": "中国金融信息网",
+      "category": "media_zh",
+      "published": "2026-11-03 08:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5ITTZSR0R2WmkxREtyTlZ1ZzFhcnFYay03NUEySUFXUzVNdVBhNXVSbUE4eWg1MWM1Wl9EejJUeWI0MGRoNWpmaGt1MGczQkk4SFZWbXVMaTVxQzJTVU1wSWp0WU02aWJrMGc?oc=5",
+      "score": -0.5,
+      "polarity": "bearish_rmb",
+      "polarity_cn": "偏空/抑制升值",
       "dimension": "T3",
       "dimension_cn": "T3 离岸与政策防线",
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
@@ -191,32 +191,6 @@
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "【财经分析】上调外汇存款准备金率，央行缘何出手稳汇率- 中国金融信息网 - 中国金融信息网",
-      "source": "中国金融信息网",
-      "category": "media_zh",
-      "published": "2026-11-03 08:00 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5ITTZSR0R2WmkxREtyTlZ1ZzFhcnFYay03NUEySUFXUzVNdVBhNXVSbUE4eWg1MWM1Wl9EejJUeWI0MGRoNWpmaGt1MGczQkk4SFZWbXVMaTVxQzJTVU1wSWp0WU02aWJrMGc?oc=5",
-      "score": -0.5,
-      "polarity": "bearish_rmb",
-      "polarity_cn": "偏空/抑制升值",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
-    },
-    {
-      "title": "券商竞逐结售汇业务资格，国际化补上“汇兑一环” - 中国基金报",
-      "source": "中国基金报",
-      "category": "media_zh",
-      "published": "2026-12-21 12:39 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4wTFhvYVZzeGFGSkl2UU9sRFFRMVhBNXVKWmJqcWQ0T3RNOXdKall2MmV3Q2JPQ25lMHFLWDhXbDh6anJoZG5JSzF3Q20ySlc3RjBqRlk0elQ3ZldaWHk2bTZiVWlnYlZhZ0ZsVHJEZlZFQWdtbzFPNlZ3?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T2",
-      "dimension_cn": "T2 跨境资金与收支",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
       "title": "人民币汇率或被低估| 牛津经济研究院 - Oxford Economics",
@@ -245,24 +219,37 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
+      "title": "券商竞逐结售汇业务资格，国际化补上“汇兑一环” - 中国基金报",
+      "source": "中国基金报",
+      "category": "media_zh",
+      "published": "2026-12-21 12:39 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4wTFhvYVZzeGFGSkl2UU9sRFFRMVhBNXVKWmJqcWQ0T3RNOXdKall2MmV3Q2JPQ25lMHFLWDhXbDh6anJoZG5JSzF3Q20ySlc3RjBqRlk0elQ3ZldaWHk2bTZiVWlnYlZhZ0ZsVHJEZlZFQWdtbzFPNlZ3?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T2",
+      "dimension_cn": "T2 跨境资金与收支",
+      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
+    },
+    {
+      "title": "国泰海通宏观首席分析师于博：美联储加息或止于明年3月 ，人民币汇率有望“稳中有升” - 每日经济新闻",
+      "source": "每日经济新闻",
+      "category": "media_zh",
+      "published": "2026-12-27 16:19 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9qTFdveGpOaXgtdExtZHBVNlp0elFZX3lRX0lPbVE3aXY4dXgzdnhRbHEydnlsQVlqNVhqcGV3TERSRHZKVkpKcVlNbHhITEJET1FtTlBIa25pWVctNWNwVWVZVmEyZw?oc=5",
+      "score": -0.5,
+      "polarity": "bearish_rmb",
+      "polarity_cn": "偏空/抑制升值",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "外生利差与强美元渠道：通过美债收益率与美元指数（DXY）施压 T1 外部维度，影响中美10Y利差与1Y掉期点贴水深度。"
+    },
+    {
       "title": "United States Dollar - Chinese Yuan (USD - CNY) Exchange Rate - Business Insider",
       "source": "Business Insider",
       "category": "media_en",
       "published": "2026-12-24 18:27 UTC",
       "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBiU1NkMEVuYmR6YXV5TTJhMHYybVdjRmpWdldsVWZGQmVkZkxfR0RyR3ZPXy12RDQxVDRUNEtWU05jUnFOMUdGV2lrQlQ2RnBlSkxJWnFaOWxvVllyV0V4U3lOUTQzYVdVUkE?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "US Dollar and Chinese Yuan Edge Down on Belarusian Currency and Stock Exchange - REFORM.news",
-      "source": "REFORM.news",
-      "category": "media_en",
-      "published": "2026-12-28 10:24 UTC",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQb1lMcGF0TWMzZVdJUzdLdjR0RUdQQUNfd2lZcGtRRG93RlNqakZDbmRZenVXa3hvZ1lBdXNtUm9TLUd0a1hDejJvWFhMblJoODVHV3g5ZzJzU0N4aTB0NHZHaDBVNnVzdThkUkVsVl9FUE1xLXlIRW41YlMwRVRKZVRMZmJqbmllYjJWN19UNW9MSzViTFV6UlpDeENUb3NQNHFJTdIBqgFBVV95cUxOUnIzZzBWUV84RXYtMWowdlhGSnJQeUFYTVNwalhEdUlTN2diMDJneGRwZlZmU2k3bkNhVlFsSWUzSlNmU1hhTGsxSEVGd3RwamNEUkNrcjFLUXlZd1FMVTl2R19oNFI3Q1drbHVkLWMycl9FYmZWUVpFR0NMQ3VZUWc3TFZfRkVRRHlrUkxKd21wckJJNUdCREgtYW43cFRZSi1nT1lLSi1nUQ?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
@@ -295,6 +282,19 @@
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "US Dollar and Chinese Yuan Edge Down on Belarusian Currency and Stock Exchange - REFORM.news",
+      "source": "REFORM.news",
+      "category": "media_en",
+      "published": "2026-12-28 10:24 UTC",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQb1lMcGF0TWMzZVdJUzdLdjR0RUdQQUNfd2lZcGtRRG93RlNqakZDbmRZenVXa3hvZ1lBdXNtUm9TLUd0a1hDejJvWFhMblJoODVHV3g5ZzJzU0N4aTB0NHZHaDBVNnVzdThkUkVsVl9FUE1xLXlIRW41YlMwRVRKZVRMZmJqbmllYjJWN19UNW9MSzViTFV6UlpDeENUb3NQNHFJTdIBqgFBVV95cUxOUnIzZzBWUV84RXYtMWowdlhGSnJQeUFYTVNwalhEdUlTN2diMDJneGRwZlZmU2k3bkNhVlFsSWUzSlNmU1hhTGsxSEVGd3RwamNEUkNrcjFLUXlZd1FMVTl2R19oNFI3Q1drbHVkLWMycl9FYmZWUVpFR0NMQ3VZUWc3TFZfRkVRRHlrUkxKd21wckJJNUdCREgtYW43cFRZSi1nT1lLSi1nUQ?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "Has the Chinese yuan's rise in global usage hit a wall? - Peterson Institute for International Economics",
