@@ -2,8 +2,8 @@
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2026-12-29 11:23:19 UTC",
-    "generated_cst": "2026-12-29 19:23 CST",
+    "generated_utc": "2026-12-29 16:54:40 UTC",
+    "generated_cst": "2026-12-30 00:54 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
@@ -11,16 +11,16 @@
     "usd_cny_parity": 6.7002,
     "usd_cny_parity_bp": -15.0,
     "usd_cny_parity_date": "2026-12-29 9:15",
-    "usd_cny_spot": 6.6716,
-    "usd_cny_chg_pct": -0.501,
-    "usd_cnh_spot": 6.6744,
-    "usd_cnh_chg_pct": -0.1,
-    "cnh_cny_bp": 28.0,
-    "dxy": 106.33,
-    "dxy_chg_pct": -0.063,
+    "usd_cny_spot": 6.6599,
+    "usd_cny_chg_pct": -0.676,
+    "usd_cnh_spot": 6.6699,
+    "usd_cnh_chg_pct": -0.168,
+    "cnh_cny_bp": 100.0,
+    "dxy": 106.65,
+    "dxy_chg_pct": 0.233,
     "usdjpy": 162.72,
-    "usdjpy_chg_pct": 0.499,
-    "eurusd": 1.0685,
+    "usdjpy_chg_pct": 0.501,
+    "eurusd": 1.0643,
     "cn10y": 1.5456,
     "us10y": 5.04,
     "cn2y": 1.117,
@@ -41,15 +41,15 @@
     "hk_cny_dep_yi": 11385.2,
     "hk_cny_dep_yoy": 14.28,
     "hk_cny_dep_month": "2026-10",
-    "gold_usd": 3606.9,
-    "gold_chg_pct": 0.105,
-    "fxi": 31.42,
-    "fxi_chg_pct": -1.102,
+    "gold_usd": 3569.8,
+    "gold_chg_pct": -0.924,
+    "fxi": 31.25,
+    "fxi_chg_pct": -0.541,
     "hsi": 22496.09,
-    "hsi_chg_pct": 0.503,
+    "hsi_chg_pct": -0.887,
     "ssec": 3562.5017,
-    "ssec_chg_pct": 0.249,
-    "beta_180d": 0.07
+    "ssec_chg_pct": 0.134,
+    "beta_180d": 0.056
   },
   "official_anchors": {
     "fx_settlement_monthly_usd_bn": 532.0,
@@ -77,26 +77,26 @@
     "pboc_on_repo": "1.25%"
   },
   "model_inputs": {
-    "dxy": 106.333,
+    "dxy": 106.648,
     "spread10y": -3.494,
-    "usdjpy": 162.715,
+    "usdjpy": 162.718,
     "fx_settle": 532.0,
     "settle_gap": 2.0,
-    "fixing_dev": -286.0,
-    "cnh_cny_bp": 28.0,
+    "fixing_dev": -403.0,
+    "cnh_cny_bp": 100.0,
     "hibor_3m": 1.685,
     "hk_dep_yoy": 14.28,
     "cfets": 106.17,
     "swap_1y": -1880.0,
     "news_score": 0.312,
     "avg_3m_settlement": 485.0,
-    "beta_180d": 0.07
+    "beta_180d": 0.056
   },
   "thermometer": {
     "rert": 58.1,
-    "rert_static": 53.8,
-    "pit": 77.3,
-    "scissor": 43.6,
+    "rert_static": 53.6,
+    "pit": 88.3,
+    "scissor": 44.4,
     "regime_code": "internal_flow",
     "regime_name": "内部供求主导体制",
     "regime_desc": "近3月结售汇顺差 ≥400亿美元且对美元Beta低位，结汇实盘权重大幅抬升（45%），外部利差权重降至15%。",
@@ -107,25 +107,25 @@
       "T4": 0.15
     },
     "dimensions": {
-      "T1": 21.2,
+      "T1": 20.4,
       "T2": 64.8,
-      "T3": 62.2,
+      "T3": 62.5,
       "T4": 68.3
     },
     "contributions": {
-      "T1": -4.32,
+      "T1": -4.44,
       "T2": 6.66,
-      "T3": 3.05,
+      "T3": 3.12,
       "T4": 2.74
     },
     "z_scores": {
-      "dxy": -1.14,
+      "dxy": -1.223,
       "spread10y": -1.823,
       "usdjpy": -1.531,
       "fx_settle": 1.091,
       "settle_gap": 0.308,
-      "fixing_dev": 0.793,
-      "cnh_cny_bp": 0.1,
+      "fixing_dev": 1.005,
+      "cnh_cny_bp": -0.227,
       "hibor_3m": 0.593,
       "hk_dep_yoy": 0.928,
       "cfets": 2.057,
@@ -133,7 +133,7 @@
       "news_score": 0.312
     },
     "pit_components": {
-      "phi_fix": 0.817,
+      "phi_fix": 1.0,
       "phi_hibor": 0.415,
       "phi_cfets": 1.0
     },
@@ -148,8 +148,8 @@
     "daily_14d": [
       {
         "date": "2026-12-09",
-        "rert": 59.1,
-        "pit": 77.6,
+        "rert": 59.2,
+        "pit": 88.5,
         "t1": 27.8,
         "t2": 64.8,
         "scissor": 37.0,
@@ -160,7 +160,7 @@
       {
         "date": "2026-12-10",
         "rert": 58.7,
-        "pit": 77.6,
+        "pit": 88.6,
         "t1": 24.7,
         "t2": 64.8,
         "scissor": 40.1,
@@ -171,7 +171,7 @@
       {
         "date": "2026-12-11",
         "rert": 58.8,
-        "pit": 77.6,
+        "pit": 88.6,
         "t1": 25.4,
         "t2": 64.8,
         "scissor": 39.4,
@@ -181,8 +181,8 @@
       },
       {
         "date": "2026-12-14",
-        "rert": 58.6,
-        "pit": 77.3,
+        "rert": 58.7,
+        "pit": 88.3,
         "t1": 24.5,
         "t2": 64.8,
         "scissor": 40.3,
@@ -192,8 +192,8 @@
       },
       {
         "date": "2026-12-15",
-        "rert": 58.7,
-        "pit": 77.3,
+        "rert": 58.8,
+        "pit": 88.3,
         "t1": 25.1,
         "t2": 64.8,
         "scissor": 39.7,
@@ -204,7 +204,7 @@
       {
         "date": "2026-12-16",
         "rert": 58.3,
-        "pit": 77.3,
+        "pit": 88.3,
         "t1": 22.0,
         "t2": 64.8,
         "scissor": 42.8,
@@ -214,8 +214,8 @@
       },
       {
         "date": "2026-12-17",
-        "rert": 58.3,
-        "pit": 77.3,
+        "rert": 58.4,
+        "pit": 88.3,
         "t1": 22.2,
         "t2": 64.8,
         "scissor": 42.6,
@@ -226,7 +226,7 @@
       {
         "date": "2026-12-18",
         "rert": 58.3,
-        "pit": 77.3,
+        "pit": 88.3,
         "t1": 22.1,
         "t2": 64.8,
         "scissor": 42.7,
@@ -237,7 +237,7 @@
       {
         "date": "2026-12-21",
         "rert": 58.3,
-        "pit": 77.3,
+        "pit": 88.2,
         "t1": 22.0,
         "t2": 64.8,
         "scissor": 42.8,
@@ -247,8 +247,8 @@
       },
       {
         "date": "2026-12-22",
-        "rert": 58.3,
-        "pit": 77.3,
+        "rert": 58.4,
+        "pit": 88.2,
         "t1": 22.2,
         "t2": 64.8,
         "scissor": 42.6,
@@ -259,7 +259,7 @@
       {
         "date": "2026-12-23",
         "rert": 58.2,
-        "pit": 77.3,
+        "pit": 88.3,
         "t1": 21.4,
         "t2": 64.8,
         "scissor": 43.4,
@@ -269,8 +269,8 @@
       },
       {
         "date": "2026-12-24",
-        "rert": 58.3,
-        "pit": 77.5,
+        "rert": 58.4,
+        "pit": 88.5,
         "t1": 22.2,
         "t2": 64.8,
         "scissor": 42.6,
@@ -281,7 +281,7 @@
       {
         "date": "2026-12-28",
         "rert": 58.2,
-        "pit": 77.3,
+        "pit": 88.3,
         "t1": 21.4,
         "t2": 64.8,
         "scissor": 43.4,
@@ -292,12 +292,12 @@
       {
         "date": "2026-12-29",
         "rert": 58.1,
-        "pit": 77.3,
-        "t1": 21.2,
+        "pit": 88.3,
+        "t1": 20.4,
         "t2": 64.8,
-        "scissor": 43.6,
-        "usdcny": 6.6716,
-        "dxy": 106.33,
+        "scissor": 44.4,
+        "usdcny": 6.6599,
+        "dxy": 106.65,
         "spread10y": -3.49
       }
     ],
@@ -306,22 +306,22 @@
       "base_date": "2026-12-21",
       "base_rert": 58.3,
       "delta_rert": -0.2,
-      "base_pit": 77.3,
-      "delta_pit": 0.0,
+      "base_pit": 88.2,
+      "delta_pit": 0.1,
       "base_usdcny": 6.7052,
-      "delta_usdcny_pips": -336,
-      "rmb_chg_pct": 0.5
+      "delta_usdcny_pips": -453,
+      "rmb_chg_pct": 0.68
     },
     "w2": {
       "label": "近2周 (10交易日)",
       "base_date": "2026-12-14",
-      "base_rert": 58.6,
-      "delta_rert": -0.5,
-      "base_pit": 77.3,
+      "base_rert": 58.7,
+      "delta_rert": -0.6,
+      "base_pit": 88.3,
       "delta_pit": 0.0,
       "base_usdcny": 6.6781,
-      "delta_usdcny_pips": -65,
-      "rmb_chg_pct": 0.1
+      "delta_usdcny_pips": -182,
+      "rmb_chg_pct": 0.27
     },
     "mom": {
       "label": "环比 (较2026-11)",
@@ -329,10 +329,10 @@
       "base_rert": 58.0,
       "delta_rert": 0.1,
       "base_pit": 76.1,
-      "delta_pit": 1.2,
+      "delta_pit": 12.2,
       "base_usdcny": 6.65,
-      "delta_usdcny_pips": 216,
-      "rmb_chg_pct": -0.32
+      "delta_usdcny_pips": 99,
+      "rmb_chg_pct": -0.15
     },
     "yoy": {
       "label": "同比 (较2025-12)",
@@ -340,10 +340,10 @@
       "base_rert": 65.4,
       "delta_rert": -7.3,
       "base_pit": 28.4,
-      "delta_pit": 48.9,
+      "delta_pit": 59.9,
       "base_usdcny": 6.98,
-      "delta_usdcny_pips": -3084,
-      "rmb_chg_pct": 4.42
+      "delta_usdcny_pips": -3201,
+      "rmb_chg_pct": 4.59
     }
   },
   "alerts": [
@@ -351,7 +351,7 @@
       "id": "fixing_dev",
       "title": "中间价影子偏离告警",
       "rule": "|影子偏离度| 连续3日 > ±200 bp",
-      "current": "-286 bp",
+      "current": "-403 bp",
       "triggered": true,
       "severity": "warn"
     },
@@ -359,7 +359,7 @@
       "id": "cnh_cny_basis",
       "title": "离在岸水位差告警",
       "rule": "|USD/CNH - USD/CNY| > ±300 bp",
-      "current": "+28 bp",
+      "current": "+100 bp",
       "triggered": false,
       "severity": "ok"
     },
@@ -375,7 +375,7 @@
       "id": "pit_extreme",
       "title": "政策张力 PIT 极值告警",
       "rule": "PIT ≥ +55（防升值踩刹车）或 ≤ -55（防贬值托底）",
-      "current": "PIT +77.3",
+      "current": "PIT +88.3",
       "triggered": true,
       "severity": "warn"
     },
@@ -383,7 +383,7 @@
       "id": "macro_prudential",
       "title": "宏观审慎与内外剪刀差监测",
       "rule": "外汇存准率/风险准备金变动 或 |剪刀差| ≥ 35℃",
-      "current": "外汇存准率 6% · 剪刀差 +43.6℃",
+      "current": "外汇存准率 6% · 剪刀差 +44.4℃",
       "triggered": true,
       "severity": "warn"
     }
@@ -505,8 +505,8 @@
       "date": "2026-12",
       "usdcny": 6.7,
       "rert": 58.1,
-      "t1": 21.2,
-      "pit": 77.3,
+      "t1": 20.4,
+      "pit": 88.3,
       "event": "当前截点：外部冰点内部偏暖高位均衡"
     }
   ],
@@ -836,13 +836,13 @@
       },
       {
         "date": "2026-12-29",
-        "value": 6.6716
+        "value": 6.6599
       }
     ],
     "usdcnh": [
       {
         "date": "2026-12-29",
-        "value": 6.67439
+        "value": 6.66994
       }
     ],
     "dxy": [
@@ -1084,7 +1084,7 @@
       },
       {
         "date": "2026-12-29",
-        "value": 106.333
+        "value": 106.648
       }
     ],
     "yields": [
@@ -1402,8 +1402,8 @@
     },
     "usd_cny_spot": {
       "label": "在岸即期 USD/CNY",
-      "value": "6.6716",
-      "cutoff": "2026-12-29 11:23 UTC",
+      "value": "6.6599",
+      "cutoff": "2026-12-29 16:52 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter 公开行情",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNY%3DX?range=6mo&interval=1d",
@@ -1412,8 +1412,8 @@
     },
     "usd_cnh_spot": {
       "label": "离岸即期 USD/CNH",
-      "value": "6.6744",
-      "cutoff": "2026-12-29 11:23 UTC",
+      "value": "6.6699",
+      "cutoff": "2026-12-29 16:54 UTC",
       "mode": "Actions 自动抓取",
       "agency": "Yahoo Finance 离岸人民币行情 (CNH=X)",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNH%3DX?range=6mo&interval=1d",
@@ -1422,8 +1422,8 @@
     },
     "dxy": {
       "label": "美元指数 DXY",
-      "value": "106.33",
-      "cutoff": "2026-12-29 11:13 UTC",
+      "value": "106.65",
+      "cutoff": "2026-12-29 16:44 UTC",
       "mode": "Actions 自动抓取",
       "agency": "ICE 美元指数 (via Yahoo Finance DX-Y.NYB)",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB?range=6mo&interval=1d",
@@ -1433,7 +1433,7 @@
     "usdjpy": {
       "label": "美元/日元 USD/JPY",
       "value": "162.72",
-      "cutoff": "2026-12-29 11:23 UTC",
+      "cutoff": "2026-12-29 16:54 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/JPY%3DX?range=6mo&interval=1d",
@@ -1512,8 +1512,8 @@
     },
     "northbound_proxy": {
       "label": "境外资金与股债流入代理（替代北向日频）",
-      "value": "FXI 31.42 (-1.10%)",
-      "cutoff": "2026-12-28 21:00 UTC",
+      "value": "FXI 31.25 (-0.54%)",
+      "cutoff": "2026-12-29 16:54 UTC",
       "mode": "透明代理指标 (公开ETF+央行托管)",
       "agency": "港交所 / 央行上海总部 / NYSE Arca (FXI)",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/FXI?range=3mo&interval=1d",
