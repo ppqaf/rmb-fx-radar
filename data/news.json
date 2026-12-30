@@ -1,13 +1,13 @@
 {
-  "updated_utc": "2026-12-29 16:54 UTC",
+  "updated_utc": "2026-12-30 02:40 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
-    "s_bar": -0.005,
-    "ai_t": -0.018,
-    "sigma_t": 0.23,
+    "s_bar": -0.036,
+    "ai_t": -0.128,
+    "sigma_t": 0.19,
     "policy_diff_score": 0.15,
-    "combined_t4_news_z": 0.312
+    "combined_t4_news_z": 0.263
   },
   "feed_status": [
     {
@@ -115,6 +115,19 @@
       "dissection": "实证印证《汇率.docx》关于蒙代尔不可能三角的判断：资本完全自由流动下，即便日银累计7次加息且曾单日干预7.98万亿日元，仍难阻止本土套息外流。"
     },
     {
+      "title": "银行间外汇市场人民币汇率中间价美元报6.6998下调4点_公司新闻_财经 - 证券之星",
+      "source": "证券之星",
+      "category": "media_zh",
+      "published": "2026-12-30 01:32 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1iVmxORTVTS1oyQlY4dm9zYS1jNGI0YnpacFJQc2dETWE5WE4wczh4Z3JQV2dwY2RUVFZ3Qi1wZGtxNFlnQWxSLXlKREh4VXRwV0lDSGt1azJidXhnRUZYVw?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
+    },
+    {
       "title": "4家券商密集申请结售汇，持牌券商将增至11家 - 东方财富",
       "source": "东方财富",
       "category": "media_zh",
@@ -126,32 +139,6 @@
       "dimension": "T2",
       "dimension_cn": "T2 跨境资金与收支",
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
-      "title": "中国银河证券申请结售汇业务试点资格_证券要闻 - 证券之星",
-      "source": "证券之星",
-      "category": "media_zh",
-      "published": "2026-12-29 11:43 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBNSDluOTJia3FVNTF4ZGlzR3NxdWtwMVRHX3ZadnMxWTZoanJWSkI3SGgwc0ZYNl9GN1ZRWlItLU9YbmVCM2hFa0U2LVMzR0dMam4yZVl2NzZqUWlWM0RJeA?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T2",
-      "dimension_cn": "T2 跨境资金与收支",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
-      "title": "经参思享汇·年终智见丨华福证券首席经济学家管涛：政策工具箱完备多管齐下增强外汇市场韧性 - 经济参考报",
-      "source": "经济参考报",
-      "category": "media_zh",
-      "published": "2026-12-29 00:34 UTC",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNMGZSR0pqczkwMDlnVllITWRYeFlscjhyNlF0a2dNZlh0TjAwN1Z3QkhtejFib1A3dFF0MlE2TjNvNHR4ZGdJWVYyRXJUeDBDX2xBRDRzbWIxUXB4ZGI0VzhEblVrUENJdFp5TjJ6Z29rLVJqb0dOS1V1TVJNakx5Ug?oc=5",
-      "score": 0.5,
-      "polarity": "bullish_rmb",
-      "polarity_cn": "利好人民币",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "【市场速递】12月25日人民币汇率指数 - 同花顺财经",
@@ -180,17 +167,17 @@
       "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
     },
     {
-      "title": "上游直击股东会｜华邦健康明年拟不超3.8亿美元投入远期结售汇等业务 - 搜狐网",
-      "source": "搜狐网",
+      "title": "经参思享汇·年终智见丨华福证券首席经济学家管涛：政策工具箱完备多管齐下增强外汇市场韧性 - 经济参考报",
+      "source": "经济参考报",
       "category": "media_zh",
-      "published": "2026-12-29 13:01 UTC",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPSXpoRm9tQThLR2tLNUJKUTJyWlROR21SM2FUM3ZuY1IzQXZqVDVpUkJVeTNWdmxmR25WUm4zdGp4eDlZaC12ZldGSHQyRmpHOUd5SmpsZm1wTXVmWnd5SjB3VnhOSHhjUE40MHk0bzZOaURESTZ0emV4aENwMGtxdndkYXJNRmNDR0VBRA?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
+      "published": "2026-12-29 00:34 UTC",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNMGZSR0pqczkwMDlnVllITWRYeFlscjhyNlF0a2dNZlh0TjAwN1Z3QkhtejFib1A3dFF0MlE2TjNvNHR4ZGdJWVYyRXJUeDBDX2xBRDRzbWIxUXB4ZGI0VzhEblVrUENJdFp5TjJ6Z29rLVJqb0dOS1V1TVJNakx5Ug?oc=5",
+      "score": 0.5,
+      "polarity": "bullish_rmb",
+      "polarity_cn": "利好人民币",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "事关货币政策、人民币汇率等，央行这场例会释放多重信号 - Jiemian.com",
@@ -204,6 +191,19 @@
       "dimension": "T3",
       "dimension_cn": "T3 离岸与政策防线",
       "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "上游直击股东会｜华邦健康明年拟不超3.8亿美元投入远期结售汇等业务 - 搜狐网",
+      "source": "搜狐网",
+      "category": "media_zh",
+      "published": "2026-12-29 13:01 UTC",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPSXpoRm9tQThLR2tLNUJKUTJyWlROR21SM2FUM3ZuY1IzQXZqVDVpUkJVeTNWdmxmR25WUm4zdGp4eDlZaC12ZldGSHQyRmpHOUd5SmpsZm1wTXVmWnd5SjB3VnhOSHhjUE40MHk0bzZOaURESTZ0emV4aENwMGtxdndkYXJNRmNDR0VBRA?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
       "title": "中国银河：拟申请结售汇业务试点资格 - 新浪网",
@@ -245,58 +245,6 @@
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
-      "title": "PBOC is expected to set the USD/CNY reference rate at 6.6821 – Reuters estimate - investingLive",
-      "source": "investingLive",
-      "category": "media_en",
-      "published": "2026-12-29 00:44 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNekpmOHpwaFNmb09RZlpRR3RfcXk0R0x3Y3FNdmU3UUpaWHdWZ2tZZWxWTHltOXhtbjJJV0hvSjNodFlXQ0pzUENqc1VpVk8wNTBmcTZSaTBKY2UyRUw3QW8zaTBVa0VwOHh3RWhEYWdqd1Z1aUhPTGdpSGZaaDVEdXlOZEVKUzlBOGctR2tiXzN2QnNpaVR3Vm1PUm9CdnBmbm5hc1pSUVladmhYbFVrSlpLMWVlLThtSFE?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "PBOC sets USD/CNY reference rate at 6.7002 vs. 6.7017 previous - FXStreet",
-      "source": "FXStreet",
-      "category": "media_en",
-      "published": "2026-12-29 01:15 UTC",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQRklJTXZ4ZzBVblZMbWEwN0ZZLWR3RElpLVlYdkQ1VzhJZlFjOTlaaEUzZ1NOWmlCaHE0eWhQNE10SGRLQTVtZEVzZC1YOVd0MGgtZWxOekl3MHAtNWFOUlpzdUdrZE9VdE9VX1lyLUlwTjB3eTk2ZVFnWFZtTXFlTmpZMVdtR3ZtYnZLWFpOYnBMSjBrQVBSWDNEUEdFcHVhLU5PcQ?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "United States Dollar - Chinese Yuan (USD - CNY) Exchange Rate - Business Insider",
-      "source": "Business Insider",
-      "category": "media_en",
-      "published": "2026-12-24 18:27 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBiU1NkMEVuYmR6YXV5TTJhMHYybVdjRmpWdldsVWZGQmVkZkxfR0RyR3ZPXy12RDQxVDRUNEtWU05jUnFOMUdGV2lrQlQ2RnBlSkxJWnFaOWxvVllyV0V4U3lOUTQzYVdVUkE?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "Yuan rises to two-week high against dollar on strong PBOC guidance - The Economic Times",
-      "source": "The Economic Times",
-      "category": "media_en",
-      "published": "2026-12-29 04:46 UTC",
-      "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQMzJFZ3RnYnJlSWxnLUVmdlZHaW9scnJVQ0pMODNTNUJBaVdFOEozZDkyWFRYWHZlNlEzLXFiTFlzb3M2Y1dxTHhxTkJSWmVvc0czZ2lab2d3TXI2TkhiZHdfWWtuTHIyYTBPdXBoUHdaRk9haXc0blZNYXkzY1d5Z1Ridm1FRmlBWGgyU1c0d1pMcGpXNDNnN1NNVHkzbWhNU0FGbzlPVC10ajdnMy1EUnVSakFZTUhhMWw1Mmh4SDQ3VzZqYVdHcXlsQURwY2dTR3R3VklTR1Y1eHPSAeABQVVfeXFMUFQ0SGFEMGRfRkRvd1RZSTU0bzZBT3JRSXNSVnY3VVlfSTM4Qkc0ZTFBMlFXd2lhT2ZEdDVZX2lVQUVCOVNESTdOakNrT19sTTh4SWpGcEh4c2pXYzRPWjhaQUZjT3BwUnkwT2t6VFpRc0ZXQWV4RDk3UEMxd2NPLXFDRjNSYjlwU2gxN3hFdlQyM2pZY2JobTloY3J4U1NBSklpdHNOTjlGYVA2eWdsM3JrVHMwaG52eUoya3AzQkdoZWJYQlEybUs1Zm9mZjJxRDVIR19VOXpDdEczVndVUlc?oc=5",
-      "score": 0.5,
-      "polarity": "bullish_rmb",
-      "polarity_cn": "利好人民币",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "People’s Bank of China exchange rate paper is left wanting - OMFIF",
       "source": "OMFIF",
       "category": "media_en",
@@ -323,17 +271,56 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "US Dollar and Chinese Yuan Edge Down on Belarusian Currency and Stock Exchange - REFORM.news",
-      "source": "REFORM.news",
+      "title": "PBOC is expected to set the USD/CNY reference rate at 6.6821 – Reuters estimate - investingLive",
+      "source": "investingLive",
       "category": "media_en",
-      "published": "2026-12-28 10:24 UTC",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQb1lMcGF0TWMzZVdJUzdLdjR0RUdQQUNfd2lZcGtRRG93RlNqakZDbmRZenVXa3hvZ1lBdXNtUm9TLUd0a1hDejJvWFhMblJoODVHV3g5ZzJzU0N4aTB0NHZHaDBVNnVzdThkUkVsVl9FUE1xLXlIRW41YlMwRVRKZVRMZmJqbmllYjJWN19UNW9MSzViTFV6UlpDeENUb3NQNHFJTdIBqgFBVV95cUxOUnIzZzBWUV84RXYtMWowdlhGSnJQeUFYTVNwalhEdUlTN2diMDJneGRwZlZmU2k3bkNhVlFsSWUzSlNmU1hhTGsxSEVGd3RwamNEUkNrcjFLUXlZd1FMVTl2R19oNFI3Q1drbHVkLWMycl9FYmZWUVpFR0NMQ3VZUWc3TFZfRkVRRHlrUkxKd21wckJJNUdCREgtYW43cFRZSi1nT1lLSi1nUQ?oc=5",
+      "published": "2026-12-29 00:44 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNekpmOHpwaFNmb09RZlpRR3RfcXk0R0x3Y3FNdmU3UUpaWHdWZ2tZZWxWTHltOXhtbjJJV0hvSjNodFlXQ0pzUENqc1VpVk8wNTBmcTZSaTBKY2UyRUw3QW8zaTBVa0VwOHh3RWhEYWdqd1Z1aUhPTGdpSGZaaDVEdXlOZEVKUzlBOGctR2tiXzN2QnNpaVR3Vm1PUm9CdnBmbm5hc1pSUVladmhYbFVrSlpLMWVlLThtSFE?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "Has the Chinese yuan's rise in global usage hit a wall? - Peterson Institute for International Economics",
+      "source": "Peterson Institute for International Economics",
+      "category": "media_en",
+      "published": "2026-09-02 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNRzZUdmtsWVpXcDg2V3pTcGROOWRCbU0tQXpncWRsMFlabnNkTHlPampXZjQ5a3QtLV9pMUhnY1Y5d0hZalFfdmdvYk9ZMFhycThKYWVOUzB3ZHllSkxpWG5MbS1WWTR6T0dnZkVLZ090OW9fZ0hsZDBJRmFsc1lNQWJzUTFfSmNrUXZYaWFMOTRBSm9WUVJWdTYxdw?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "PBOC sets USD/CNY reference rate at 6.7002 vs. 6.7017 previous - FXStreet",
+      "source": "FXStreet",
+      "category": "media_en",
+      "published": "2026-12-29 01:15 UTC",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQRklJTXZ4ZzBVblZMbWEwN0ZZLWR3RElpLVlYdkQ1VzhJZlFjOTlaaEUzZ1NOWmlCaHE0eWhQNE10SGRLQTVtZEVzZC1YOVd0MGgtZWxOekl3MHAtNWFOUlpzdUdrZE9VdE9VX1lyLUlwTjB3eTk2ZVFnWFZtTXFlTmpZMVdtR3ZtYnZLWFpOYnBMSjBrQVBSWDNEUEdFcHVhLU5PcQ?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "The IMF’s boost to China’s currency is costing the world, ten years later - Atlantic Council",
+      "source": "Atlantic Council",
+      "category": "media_en",
+      "published": "2026-09-08 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQM3MwV0YxamtyMnFuY2stZ2t3bHU4V2drWVd6MC1zQ0YzM3Q1ZndDWWtvWDJjRFJTZFEwYWpzTUdxRHpveklQd2lGNVF4ZGR4blFKM3RkcF8xZ3dWbmZ6V2lINWg4YWJvZzVSNlUzRE5OSkoySWpnN25ha05tUkkwVW1fMDhCdzlocFUwaFV0eGZPOW5BNjB5U2oybjdONUl2dkVfazEtUTJVbVpiR25TT0RNd1YzdXRBbDUzU2lXQnc?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "China to raise FX reserve requirement to slow yuan's rally - Reuters",
@@ -349,6 +336,19 @@
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
+      "title": "The World Should Not Ignore China’s Undervalued Currency - Council on Foreign Relations",
+      "source": "Council on Foreign Relations",
+      "category": "media_en",
+      "published": "2026-08-02 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQbTFpOWFOTWFzd0RCYWZodDQzSXFmT3g0bEZ5S0NmS1lhZTNRaHluc0txTnoyUHk5NUl4dTAyWEYxUzlmY2VxNWNiNnFnVVQ3ZVM0RUV0MVhYZUd4N2lBUEpnX3JJeHhSZmZUclM5cGNjRUYyb1BfOUR3Rm9xbnpqaEo3dEpfYm9KQk4ycVNETmVucGxqLXZ0RVJB?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
       "title": "Lessons for the renminbi from the yen internationalisation story - Bruegel",
       "source": "Bruegel",
       "category": "media_en",
@@ -362,17 +362,17 @@
       "dissection": "亚洲货币比价与套息传导：映射蒙代尔不可能三角下开放资本账户的汇率弹性压力，并通过 CFETS 一篮子权重间接牵引人民币有效汇率。"
     },
     {
-      "title": "Chinese Yuan Strengthens to Highest Versus US Dollar in 4.5 Years - Yicai Global",
-      "source": "Yicai Global",
+      "title": "Charting the renminbi's evolving role in the global economy - World Economic Forum",
+      "source": "World Economic Forum",
       "category": "media_en",
-      "published": "2026-12-04 08:00 UTC",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPRmVUenVEUWp2NktNUWpLaFNKZ3lwLUYwcklyaUhfa2JNNDhrMi0wWlBIS0x2Szd2Mm9Kc3V2TUpOSGgycjl4SGJNN0NqWVBCS0o1OWp5S0ZaMzhKZWM2RTNOY2FNMXJ1elIwUkxsOXdaeW1kSDFYelRKWHI0R0VNVW53dXZobEpOWU10U01sZ0wtdmhpcTZHbkhraw?oc=5",
-      "score": 0.5,
-      "polarity": "bullish_rmb",
-      "polarity_cn": "利好人民币",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+      "published": "2026-07-13 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNaE0wR0gxYmg1bzFfa2JzanlUN1dJTUdodjlHa09zZnFvZ2Q3S29UbXVXbWtTblR5Qzcxc2dGMFV3TkRXbWRVVFNjZWpPREROWHhvQzdWeW5FZG54UGctTndValY3MDJaUXY2RnYxUUtlbXpIUUxncmQwSE5pcmVYQ3Q0a0hJYXgyc2w4YkI3VHY1dldTTnlPb1BULWY5NU0zNHBnME5oWlY2MmZvLW1UTmdn?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "Federal Reserve issues FOMC statement",
