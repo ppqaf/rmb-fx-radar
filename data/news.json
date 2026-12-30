@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-30 08:05 UTC",
+  "updated_utc": "2026-12-30 10:59 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -206,19 +206,6 @@
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
-      "title": "上游直击股东会｜华邦健康明年拟不超3.8亿美元投入远期结售汇等业务 - 搜狐网",
-      "source": "搜狐网",
-      "category": "media_zh",
-      "published": "2026-12-29 13:01 UTC",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPSXpoRm9tQThLR2tLNUJKUTJyWlROR21SM2FUM3ZuY1IzQXZqVDVpUkJVeTNWdmxmR25WUm4zdGp4eDlZaC12ZldGSHQyRmpHOUd5SmpsZm1wTXVmWnd5SjB3VnhOSHhjUE40MHk0bzZOaURESTZ0emV4aENwMGtxdndkYXJNRmNDR0VBRA?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
       "title": "【财经分析】上调外汇存款准备金率，央行缘何出手稳汇率- 中国金融信息网 - 中国金融信息网",
       "source": "中国金融信息网",
       "category": "media_zh",
@@ -237,6 +224,19 @@
       "category": "media_zh",
       "published": "2026-08-18 10:34 UTC",
       "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOSVEzOWdxZ216RXVVeDNkbzYxS3hSRGdwcHRkeXpOb1dScFc2YndQaHd1TFYtdVpHclJ3TWFvZzNORENXYlhDdG5yMnZxSXM0ZTZ3RzFSQ2Z3blV2dnpqSFRJdlhveDZwMm0wOWcwSDdHOTUyZWt0QlBJZ1pBbXlSWTRQWjl6VUVvUy14V1Z6MWVkQQ?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "中国人民银行发布关于人民币汇率的政策立场 - 新华网",
+      "source": "新华网",
+      "category": "media_zh",
+      "published": "2026-10-08 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNdi1kNWc5WEE3MDVVeURlN1NBTGV4Q3lkNE50OVJTTmtfTlphcnVsVWtocVdxR3F2MmxmR19rc2J3d0EwRXNkNExxZGN0NUUza3hpX2x5bHVRZnlUd0VEX21wRnVDbUpjTTQtMHFoTlNFMjFqX2hYZUlMZ3dFLS1ydndR?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
@@ -282,6 +282,19 @@
       "dimension": "T3",
       "dimension_cn": "T3 离岸与政策防线",
       "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "Tacit Token Price in Chinese Yuan (TAC/CNY): Live Chart & Market Cap - CryptoRank",
+      "source": "CryptoRank",
+      "category": "media_en",
+      "published": "2026-12-30 10:54 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5oTUJPNlBadmY4M2JHaDUyUDFyS182aHkwaWhuY2I1TVZFdTRTLU16ZDRWMzYzNmgzcVhuYnlzT1VOTVdGV2p6ajRsN0pOeE5COHAxMWln?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "Has the Chinese yuan's rise in global usage hit a wall? - Peterson Institute for International Economics",
@@ -362,19 +375,6 @@
       "dissection": "亚洲货币比价与套息传导：映射蒙代尔不可能三角下开放资本账户的汇率弹性压力，并通过 CFETS 一篮子权重间接牵引人民币有效汇率。"
     },
     {
-      "title": "Charting the renminbi's evolving role in the global economy - World Economic Forum",
-      "source": "World Economic Forum",
-      "category": "media_en",
-      "published": "2026-07-13 07:00 UTC",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNaE0wR0gxYmg1bzFfa2JzanlUN1dJTUdodjlHa09zZnFvZ2Q3S29UbXVXbWtTblR5Qzcxc2dGMFV3TkRXbWRVVFNjZWpPREROWHhvQzdWeW5FZG54UGctTndValY3MDJaUXY2RnYxUUtlbXpIUUxncmQwSE5pcmVYQ3Q0a0hJYXgyc2w4YkI3VHY1dldTTnlPb1BULWY5NU0zNHBnME5oWlY2MmZvLW1UTmdn?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "Federal Reserve issues FOMC statement",
       "source": "美联储 Federal Reserve 货币政策公告",
       "category": "official",
@@ -427,17 +427,17 @@
       "dissection": "外生利差与强美元渠道：通过美债收益率与美元指数（DXY）施压 T1 外部维度，影响中美10Y利差与1Y掉期点贴水深度。"
     },
     {
-      "title": "Joint Task Force on A.I.-driven Cyber Risks releases public resources to enhance cyber resilience",
+      "title": "HKMA Bulletin (Issue 03/2026)",
       "source": "香港金管局 HKMA 官方新闻稿",
       "category": "official",
       "published": "2026-12-29 16:00 UTC",
-      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261230-3/",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261230-4/",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     }
   ]
 }
