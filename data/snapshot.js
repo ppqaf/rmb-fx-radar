@@ -2,30 +2,30 @@ window.__INITIAL_DASHBOARD__ = {
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2026-12-30 16:43:57 UTC",
-    "generated_cst": "2026-12-31 00:43 CST",
+    "generated_utc": "2026-12-31 02:36:30 UTC",
+    "generated_cst": "2026-12-31 10:36 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
   "quotes": {
-    "usd_cny_parity": 6.6998,
-    "usd_cny_parity_bp": -4.0,
-    "usd_cny_parity_date": "2026-12-30 9:15",
-    "usd_cny_spot": 6.6524,
-    "usd_cny_chg_pct": -0.787,
-    "usd_cnh_spot": 6.6618,
-    "usd_cnh_chg_pct": -0.109,
-    "cnh_cny_bp": 94.0,
-    "dxy": 106.92,
-    "dxy_chg_pct": 0.105,
-    "usdjpy": 162.39,
-    "usdjpy_chg_pct": -0.119,
-    "eurusd": 1.0606,
-    "cn10y": 1.5313,
-    "us10y": 5.07,
-    "cn2y": 1.1045,
-    "us2y": 4.85,
-    "spread10y": -3.54,
+    "usd_cny_parity": 6.6988,
+    "usd_cny_parity_bp": -10.0,
+    "usd_cny_parity_date": "2026-12-31 9:15",
+    "usd_cny_spot": 6.6639,
+    "usd_cny_chg_pct": -0.616,
+    "usd_cnh_spot": 6.6652,
+    "usd_cnh_chg_pct": 0.101,
+    "cnh_cny_bp": 13.0,
+    "dxy": 107.05,
+    "dxy_chg_pct": 0.047,
+    "usdjpy": 162.34,
+    "usdjpy_chg_pct": -0.242,
+    "eurusd": 1.0597,
+    "cn10y": 1.5589,
+    "us10y": 5.06,
+    "cn2y": 1.0729,
+    "us2y": 4.83,
+    "spread10y": -3.5,
     "cfets": 106.17,
     "cfets_chg": 0.02,
     "cfets_date": "2026-12-25",
@@ -41,15 +41,15 @@ window.__INITIAL_DASHBOARD__ = {
     "hk_cny_dep_yi": 11385.2,
     "hk_cny_dep_yoy": 14.28,
     "hk_cny_dep_month": "2026-10",
-    "gold_usd": 3543.7,
-    "gold_chg_pct": -0.575,
-    "fxi": 31.52,
-    "fxi_chg_pct": 0.993,
-    "hsi": 22723.81,
-    "hsi_chg_pct": 1.52,
-    "ssec": 3583.569,
-    "ssec_chg_pct": 0.841,
-    "beta_180d": 0.062
+    "gold_usd": 3541.7,
+    "gold_chg_pct": 0.229,
+    "fxi": 31.45,
+    "fxi_chg_pct": 0.769,
+    "hsi": 22623.89,
+    "hsi_chg_pct": -0.44,
+    "ssec": 3582.142,
+    "ssec_chg_pct": -0.04,
+    "beta_180d": 0.066
   },
   "official_anchors": {
     "fx_settlement_monthly_usd_bn": 532.0,
@@ -77,26 +77,26 @@ window.__INITIAL_DASHBOARD__ = {
     "pboc_on_repo": "1.25%"
   },
   "model_inputs": {
-    "dxy": 106.922,
-    "spread10y": -3.539,
-    "usdjpy": 162.39,
+    "dxy": 107.05,
+    "spread10y": -3.501,
+    "usdjpy": 162.342,
     "fx_settle": 532.0,
     "settle_gap": 2.0,
-    "fixing_dev": -474.0,
-    "cnh_cny_bp": 94.0,
+    "fixing_dev": -349.0,
+    "cnh_cny_bp": 13.0,
     "hibor_3m": 1.722,
     "hk_dep_yoy": 14.28,
     "cfets": 106.17,
     "swap_1y": -1880.0,
     "news_score": 0.287,
     "avg_3m_settlement": 485.0,
-    "beta_180d": 0.062
+    "beta_180d": 0.066
   },
   "thermometer": {
-    "rert": 58.2,
+    "rert": 58.1,
     "rert_static": 53.6,
-    "pit": 87.6,
-    "scissor": 45.5,
+    "pit": 87.4,
+    "scissor": 45.4,
     "regime_code": "internal_flow",
     "regime_name": "内部供求主导体制",
     "regime_desc": "近3月结售汇顺差 ≥400亿美元且对美元Beta低位，结汇实盘权重大幅抬升（45%），外部利差权重降至15%。",
@@ -107,25 +107,25 @@ window.__INITIAL_DASHBOARD__ = {
       "T4": 0.15
     },
     "dimensions": {
-      "T1": 19.3,
+      "T1": 19.4,
       "T2": 64.8,
-      "T3": 63.6,
+      "T3": 63.4,
       "T4": 68.0
     },
     "contributions": {
-      "T1": -4.6,
+      "T1": -4.59,
       "T2": 6.66,
-      "T3": 3.4,
+      "T3": 3.35,
       "T4": 2.7
     },
     "z_scores": {
-      "dxy": -1.295,
-      "spread10y": -1.898,
-      "usdjpy": -1.484,
+      "dxy": -1.329,
+      "spread10y": -1.835,
+      "usdjpy": -1.477,
       "fx_settle": 1.091,
       "settle_gap": 0.308,
-      "fixing_dev": 1.135,
-      "cnh_cny_bp": -0.2,
+      "fixing_dev": 0.907,
+      "cnh_cny_bp": 0.168,
       "hibor_3m": 0.54,
       "hk_dep_yoy": 0.928,
       "cfets": 2.057,
@@ -133,7 +133,7 @@ window.__INITIAL_DASHBOARD__ = {
       "news_score": 0.287
     },
     "pit_components": {
-      "phi_fix": 1.0,
+      "phi_fix": 0.997,
       "phi_hibor": 0.378,
       "phi_cfets": 1.0
     },
@@ -147,20 +147,9 @@ window.__INITIAL_DASHBOARD__ = {
   "thermometer_trends": {
     "daily_14d": [
       {
-        "date": "2026-12-10",
-        "rert": 59.0,
-        "pit": 88.6,
-        "t1": 24.7,
-        "t2": 64.8,
-        "scissor": 40.1,
-        "usdcny": 6.6739,
-        "dxy": 105.67,
-        "spread10y": -3.41
-      },
-      {
         "date": "2026-12-11",
         "rert": 59.1,
-        "pit": 88.6,
+        "pit": 88.4,
         "t1": 25.4,
         "t2": 64.8,
         "scissor": 39.4,
@@ -170,8 +159,8 @@ window.__INITIAL_DASHBOARD__ = {
       },
       {
         "date": "2026-12-14",
-        "rert": 59.0,
-        "pit": 88.3,
+        "rert": 58.9,
+        "pit": 88.1,
         "t1": 24.5,
         "t2": 64.8,
         "scissor": 40.3,
@@ -181,8 +170,8 @@ window.__INITIAL_DASHBOARD__ = {
       },
       {
         "date": "2026-12-15",
-        "rert": 59.1,
-        "pit": 88.3,
+        "rert": 59.0,
+        "pit": 88.1,
         "t1": 25.1,
         "t2": 64.8,
         "scissor": 39.7,
@@ -193,7 +182,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-16",
         "rert": 58.6,
-        "pit": 88.3,
+        "pit": 88.1,
         "t1": 22.0,
         "t2": 64.8,
         "scissor": 42.8,
@@ -204,7 +193,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-17",
         "rert": 58.6,
-        "pit": 88.3,
+        "pit": 88.1,
         "t1": 22.2,
         "t2": 64.8,
         "scissor": 42.6,
@@ -215,7 +204,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-18",
         "rert": 58.6,
-        "pit": 88.3,
+        "pit": 88.1,
         "t1": 22.1,
         "t2": 64.8,
         "scissor": 42.7,
@@ -226,7 +215,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-21",
         "rert": 58.6,
-        "pit": 88.2,
+        "pit": 88.1,
         "t1": 22.0,
         "t2": 64.8,
         "scissor": 42.8,
@@ -237,7 +226,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-22",
         "rert": 58.6,
-        "pit": 88.2,
+        "pit": 88.1,
         "t1": 22.2,
         "t2": 64.8,
         "scissor": 42.6,
@@ -248,7 +237,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-23",
         "rert": 58.5,
-        "pit": 88.3,
+        "pit": 88.1,
         "t1": 21.4,
         "t2": 64.8,
         "scissor": 43.4,
@@ -259,7 +248,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-24",
         "rert": 58.6,
-        "pit": 88.5,
+        "pit": 88.3,
         "t1": 22.2,
         "t2": 64.8,
         "scissor": 42.6,
@@ -270,7 +259,7 @@ window.__INITIAL_DASHBOARD__ = {
       {
         "date": "2026-12-28",
         "rert": 58.5,
-        "pit": 88.3,
+        "pit": 88.1,
         "t1": 21.4,
         "t2": 64.8,
         "scissor": 43.4,
@@ -280,8 +269,8 @@ window.__INITIAL_DASHBOARD__ = {
       },
       {
         "date": "2026-12-29",
-        "rert": 58.2,
-        "pit": 87.6,
+        "rert": 58.1,
+        "pit": 87.4,
         "t1": 19.5,
         "t2": 64.8,
         "scissor": 45.3,
@@ -291,59 +280,70 @@ window.__INITIAL_DASHBOARD__ = {
       },
       {
         "date": "2026-12-30",
-        "rert": 58.2,
-        "pit": 87.6,
-        "t1": 19.3,
+        "rert": 58.1,
+        "pit": 87.4,
+        "t1": 19.4,
         "t2": 64.8,
-        "scissor": 45.5,
-        "usdcny": 6.6524,
-        "dxy": 106.92,
-        "spread10y": -3.54
+        "scissor": 45.4,
+        "usdcny": 6.7052,
+        "dxy": 107.0,
+        "spread10y": -3.5
+      },
+      {
+        "date": "2026-12-31",
+        "rert": 58.1,
+        "pit": 87.4,
+        "t1": 19.4,
+        "t2": 64.8,
+        "scissor": 45.4,
+        "usdcny": 6.6639,
+        "dxy": 107.05,
+        "spread10y": -3.5
       }
     ],
     "w1": {
       "label": "近1周 (5交易日)",
-      "base_date": "2026-12-22",
-      "base_rert": 58.6,
+      "base_date": "2026-12-23",
+      "base_rert": 58.5,
       "delta_rert": -0.4,
-      "base_pit": 88.2,
-      "delta_pit": -0.6,
+      "base_pit": 88.1,
+      "delta_pit": -0.7,
       "base_usdcny": 6.7052,
-      "delta_usdcny_pips": -528,
-      "rmb_chg_pct": 0.79
+      "delta_usdcny_pips": -413,
+      "rmb_chg_pct": 0.62
     },
     "w2": {
       "label": "近2周 (10交易日)",
-      "base_date": "2026-12-15",
-      "base_rert": 59.1,
-      "delta_rert": -0.9,
-      "base_pit": 88.3,
+      "base_date": "2026-12-16",
+      "base_rert": 58.6,
+      "delta_rert": -0.5,
+      "base_pit": 88.1,
       "delta_pit": -0.7,
-      "base_usdcny": 6.6781,
-      "delta_usdcny_pips": -257,
-      "rmb_chg_pct": 0.38
+      "base_usdcny": 6.7004,
+      "delta_usdcny_pips": -365,
+      "rmb_chg_pct": 0.54
     },
     "mom": {
       "label": "环比 (较2026-11)",
       "base_date": "2026-11",
       "base_rert": 58.0,
-      "delta_rert": 0.2,
+      "delta_rert": 0.1,
       "base_pit": 76.1,
-      "delta_pit": 11.5,
+      "delta_pit": 11.3,
       "base_usdcny": 6.65,
-      "delta_usdcny_pips": 24,
-      "rmb_chg_pct": -0.04
+      "delta_usdcny_pips": 139,
+      "rmb_chg_pct": -0.21
     },
     "yoy": {
       "label": "同比 (较2025-12)",
       "base_date": "2025-12",
       "base_rert": 65.4,
-      "delta_rert": -7.2,
+      "delta_rert": -7.3,
       "base_pit": 28.4,
-      "delta_pit": 59.2,
+      "delta_pit": 59.0,
       "base_usdcny": 6.98,
-      "delta_usdcny_pips": -3276,
-      "rmb_chg_pct": 4.69
+      "delta_usdcny_pips": -3161,
+      "rmb_chg_pct": 4.53
     }
   },
   "alerts": [
@@ -351,7 +351,7 @@ window.__INITIAL_DASHBOARD__ = {
       "id": "fixing_dev",
       "title": "中间价影子偏离告警",
       "rule": "|影子偏离度| 连续3日 > ±200 bp",
-      "current": "-474 bp",
+      "current": "-349 bp",
       "triggered": true,
       "severity": "warn"
     },
@@ -359,7 +359,7 @@ window.__INITIAL_DASHBOARD__ = {
       "id": "cnh_cny_basis",
       "title": "离在岸水位差告警",
       "rule": "|USD/CNH - USD/CNY| > ±300 bp",
-      "current": "+94 bp",
+      "current": "+13 bp",
       "triggered": false,
       "severity": "ok"
     },
@@ -375,7 +375,7 @@ window.__INITIAL_DASHBOARD__ = {
       "id": "pit_extreme",
       "title": "政策张力 PIT 极值告警",
       "rule": "PIT ≥ +55（防升值踩刹车）或 ≤ -55（防贬值托底）",
-      "current": "PIT +87.6",
+      "current": "PIT +87.4",
       "triggered": true,
       "severity": "warn"
     },
@@ -383,7 +383,7 @@ window.__INITIAL_DASHBOARD__ = {
       "id": "macro_prudential",
       "title": "宏观审慎与内外剪刀差监测",
       "rule": "外汇存准率/风险准备金变动 或 |剪刀差| ≥ 35℃",
-      "current": "外汇存准率 6% · 剪刀差 +45.5℃",
+      "current": "外汇存准率 6% · 剪刀差 +45.4℃",
       "triggered": true,
       "severity": "warn"
     }
@@ -503,10 +503,10 @@ window.__INITIAL_DASHBOARD__ = {
     },
     {
       "date": "2026-12",
-      "usdcny": 6.7,
-      "rert": 58.2,
-      "t1": 19.3,
-      "pit": 87.6,
+      "usdcny": 6.699,
+      "rert": 58.1,
+      "t1": 19.4,
+      "pit": 87.4,
       "event": "当前截点：外部冰点内部偏暖高位均衡"
     }
   ],
@@ -598,10 +598,6 @@ window.__INITIAL_DASHBOARD__ = {
   ],
   "series": {
     "usdcny": [
-      {
-        "date": "2026-10-06",
-        "value": 6.7045
-      },
       {
         "date": "2026-10-07",
         "value": 6.7045
@@ -836,20 +832,20 @@ window.__INITIAL_DASHBOARD__ = {
       },
       {
         "date": "2026-12-30",
-        "value": 6.6524
+        "value": 6.7052
+      },
+      {
+        "date": "2026-12-31",
+        "value": 6.6639
       }
     ],
     "usdcnh": [
       {
-        "date": "2026-12-30",
-        "value": 6.66176
+        "date": "2026-12-31",
+        "value": 6.66517
       }
     ],
     "dxy": [
-      {
-        "date": "2026-10-06",
-        "value": 101.83
-      },
       {
         "date": "2026-10-07",
         "value": 102.24
@@ -1084,18 +1080,14 @@ window.__INITIAL_DASHBOARD__ = {
       },
       {
         "date": "2026-12-30",
-        "value": 106.922
+        "value": 107.0
+      },
+      {
+        "date": "2026-12-31",
+        "value": 107.05
       }
     ],
     "yields": [
-      {
-        "date": "2026-11-16",
-        "cn10y": 1.6285,
-        "us10y": 5.12,
-        "spread10y": -3.4915,
-        "cn2y": 1.2406,
-        "us2y": 4.83
-      },
       {
         "date": "2026-11-17",
         "cn10y": 1.6055,
@@ -1327,6 +1319,14 @@ window.__INITIAL_DASHBOARD__ = {
         "spread10y": -3.5387,
         "cn2y": 1.1045,
         "us2y": 4.85
+      },
+      {
+        "date": "2026-12-30",
+        "cn10y": 1.5589,
+        "us10y": 5.06,
+        "spread10y": -3.5011,
+        "cn2y": 1.0729,
+        "us2y": 4.83
       }
     ],
     "hk_cny_deposits": [
@@ -1392,8 +1392,8 @@ window.__INITIAL_DASHBOARD__ = {
   "provenance": {
     "usd_cny_parity": {
       "label": "美元/人民币中间价",
-      "value": "6.6998",
-      "cutoff": "2026-12-30 9:15",
+      "value": "6.6988",
+      "cutoff": "2026-12-31 9:15",
       "mode": "Actions 自动抓取",
       "agency": "中国外汇交易中心 (CFETS)",
       "endpoint": "https://www.chinamoney.org.cn/r/cms/www/chinamoney/data/fx/ccpr.json",
@@ -1402,8 +1402,8 @@ window.__INITIAL_DASHBOARD__ = {
     },
     "usd_cny_spot": {
       "label": "在岸即期 USD/CNY",
-      "value": "6.6524",
-      "cutoff": "2026-12-30 16:40 UTC",
+      "value": "6.6639",
+      "cutoff": "2026-12-31 02:36 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter 公开行情",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNY%3DX?range=6mo&interval=1d",
@@ -1412,8 +1412,8 @@ window.__INITIAL_DASHBOARD__ = {
     },
     "usd_cnh_spot": {
       "label": "离岸即期 USD/CNH",
-      "value": "6.6618",
-      "cutoff": "2026-12-30 16:43 UTC",
+      "value": "6.6652",
+      "cutoff": "2026-12-31 02:36 UTC",
       "mode": "Actions 自动抓取",
       "agency": "Yahoo Finance 离岸人民币行情 (CNH=X)",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNH%3DX?range=6mo&interval=1d",
@@ -1422,8 +1422,8 @@ window.__INITIAL_DASHBOARD__ = {
     },
     "dxy": {
       "label": "美元指数 DXY",
-      "value": "106.92",
-      "cutoff": "2026-12-30 16:33 UTC",
+      "value": "107.05",
+      "cutoff": "2026-12-31 02:26 UTC",
       "mode": "Actions 自动抓取",
       "agency": "ICE 美元指数 (via Yahoo Finance DX-Y.NYB)",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB?range=6mo&interval=1d",
@@ -1432,8 +1432,8 @@ window.__INITIAL_DASHBOARD__ = {
     },
     "usdjpy": {
       "label": "美元/日元 USD/JPY",
-      "value": "162.39",
-      "cutoff": "2026-12-30 16:43 UTC",
+      "value": "162.34",
+      "cutoff": "2026-12-31 02:36 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/JPY%3DX?range=6mo&interval=1d",
@@ -1442,13 +1442,13 @@ window.__INITIAL_DASHBOARD__ = {
     },
     "spread10y": {
       "label": "中美10年期国债利差",
-      "value": "-3.54%",
-      "cutoff": "2026-12-29",
+      "value": "-3.50%",
+      "cutoff": "2026-12-30",
       "mode": "Actions 自动抓取",
       "agency": "中债估值中心 & 美国财政部 (via EastMoney)",
       "endpoint": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPTA_WEB_TREASURYYIELD&columns=ALL&sortColumns=SOLAR_DATE&sortTypes=-1&pageSize=60",
       "verify_url": "https://data.eastmoney.com/cjsj/zmgz.html",
-      "note": "当前中债10Y 1.53% 减去美债10Y 5.07% = -3.54%。深度倒挂是2026年T1跌入极寒的主因。"
+      "note": "当前中债10Y 1.56% 减去美债10Y 5.06% = -3.50%。深度倒挂是2026年T1跌入极寒的主因。"
     },
     "cfets_index": {
       "label": "CFETS 人民币汇率指数",
@@ -1512,8 +1512,8 @@ window.__INITIAL_DASHBOARD__ = {
     },
     "northbound_proxy": {
       "label": "境外资金与股债流入代理（替代北向日频）",
-      "value": "FXI 31.52 (+0.99%)",
-      "cutoff": "2026-12-30 16:43 UTC",
+      "value": "FXI 31.45 (+0.77%)",
+      "cutoff": "2026-12-30 21:00 UTC",
       "mode": "透明代理指标 (公开ETF+央行托管)",
       "agency": "港交所 / 央行上海总部 / NYSE Arca (FXI)",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/FXI?range=3mo&interval=1d",
@@ -1523,7 +1523,7 @@ window.__INITIAL_DASHBOARD__ = {
   }
 };
 window.__INITIAL_NEWS__ = {
-  "updated_utc": "2026-12-30 16:43 UTC",
+  "updated_utc": "2026-12-31 02:36 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -1655,7 +1655,7 @@ window.__INITIAL_NEWS__ = {
       "title": "4家券商密集申请结售汇，持牌券商将增至11家 - 东方财富",
       "source": "东方财富",
       "category": "media_zh",
-      "published": "2026-12-29 02:31 UTC",
+      "published": "2026-12-29 12:31 UTC",
       "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9FaFNvY3NqVVI3NXplVmR4M0tfQlE1a043R1YxbFJTZ2h2UjI3UzhJVVBMeHZFMUx0V00yZFlrR0hHUXphUlhqcUUtUEpJVVVGb25kdFYyd2huNFNGTTdpb3JhdE1mZw?oc=5",
       "score": 0.0,
       "polarity": "neutral",
@@ -1663,19 +1663,6 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T2",
       "dimension_cn": "T2 跨境资金与收支",
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
-      "title": "银行间外汇市场人民币汇率中间价美元报6.6998下调4点_公司新闻_财经 - 证券之星",
-      "source": "证券之星",
-      "category": "media_zh",
-      "published": "2026-12-30 01:32 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1iVmxORTVTS1oyQlY4dm9zYS1jNGI0YnpacFJQc2dETWE5WE4wczh4Z3JQV2dwY2RUVFZ3Qi1wZGtxNFlnQWxSLXlKREh4VXRwV0lDSGt1azJidXhnRUZYVw?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
     },
     {
       "title": "【市场速递】12月25日人民币汇率指数 - 同花顺",
@@ -1702,6 +1689,19 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "银行间外汇市场人民币汇率中间价美元报6.6998下调4点_公司新闻_财经 - 证券之星",
+      "source": "证券之星",
+      "category": "media_zh",
+      "published": "2026-12-30 01:32 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1iVmxORTVTS1oyQlY4dm9zYS1jNGI0YnpacFJQc2dETWE5WE4wczh4Z3JQV2dwY2RUVFZ3Qi1wZGtxNFlnQWxSLXlKREh4VXRwV0lDSGt1azJidXhnRUZYVw?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
     },
     {
       "title": "事关货币政策、人民币汇率等，央行这场例会释放多重信号 - Jiemian.com",
@@ -1782,6 +1782,19 @@ window.__INITIAL_NEWS__ = {
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
+      "title": "Chinese Yuan - United States Dollar (CNY - USD) Exchange Rate - Business Insider",
+      "source": "Business Insider",
+      "category": "media_en",
+      "published": "2026-12-24 18:27 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9hc09rb295Y3oxZHZnSlBKRExUbFYtekdxUGYtZXl5WmRsRl9EUGMtRzNzLWo2M0p0UklYVy1JY3hzckZtZEVjYXF0dnlZQVBVcVM3ekNYclFEXzFGeFBta2ZWNzVfQ3lkTWc?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
       "title": "China’s Position Statement on the Renminbi Exchange Rate - Geopolitechs",
       "source": "Geopolitechs",
       "category": "media_en",
@@ -1793,19 +1806,6 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "US Dollar and Chinese Yuan Rise on the Belarusian Currency and Stock Exchange on 30 December - REFORM.news",
-      "source": "REFORM.news",
-      "category": "media_en",
-      "published": "2026-12-30 10:17 UTC",
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZzV5ajZraTFnM3IwSEh6YWtqbzQtZHF2Y2J5S1kxa2FaQ05zN1BJdjZjRlJxME5pM3JQMjNEWXJPWGtpWkx4bkhJMUw0QzFSOHduZUVUNzA3VmFSQWhycDF3TnN4MzBaX3ZTVjNvaTRIb2pEV0FzNmpVbW5SdXJ0SjRXaEhsbzlzaElPT3lqMG9WOU0tdTU1eDdJWWNXUk0yRDAyV1dXR2J4R2xLc1hZQ001NERCWXPSAbwBQVVfeXFMTWc3MWQ0ZUJLQ08weHFmWUhHbnAzRWN1YWdEREt0ZnRqdkg3ZE9NblFiOWRteVNZUHZ6aDJsZUROaWFvMThPUkNjSzlQd2ZWeUNMR1VwUW4xNlZRZm1xMDBKckFDaHlvR3lucl9rTjZfLUd4TnhacUtMeGlocEV4ZGhaeWFndm1RNTBwNHRDRDViODRIR2VkREt4U1F0TjMzODVsMkZkQ0tDVFE1dHRqVC1nR0M1ZWNyc3dhWEw?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "PBOC is expected to set the USD/CNY reference rate at 6.6821 – Reuters estimate - investingLive",
@@ -1832,6 +1832,19 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "US Dollar and Chinese Yuan Rise on the Belarusian Currency and Stock Exchange on 30 December - REFORM.news",
+      "source": "REFORM.news",
+      "category": "media_en",
+      "published": "2026-12-30 10:17 UTC",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZzV5ajZraTFnM3IwSEh6YWtqbzQtZHF2Y2J5S1kxa2FaQ05zN1BJdjZjRlJxME5pM3JQMjNEWXJPWGtpWkx4bkhJMUw0QzFSOHduZUVUNzA3VmFSQWhycDF3TnN4MzBaX3ZTVjNvaTRIb2pEV0FzNmpVbW5SdXJ0SjRXaEhsbzlzaElPT3lqMG9WOU0tdTU1eDdJWWNXUk0yRDAyV1dXR2J4R2xLc1hZQ001NERCWXPSAbwBQVVfeXFMTWc3MWQ0ZUJLQ08weHFmWUhHbnAzRWN1YWdEREt0ZnRqdkg3ZE9NblFiOWRteVNZUHZ6aDJsZUROaWFvMThPUkNjSzlQd2ZWeUNMR1VwUW4xNlZRZm1xMDBKckFDaHlvR3lucl9rTjZfLUd4TnhacUtMeGlocEV4ZGhaeWFndm1RNTBwNHRDRDViODRIR2VkREt4U1F0TjMzODVsMkZkQ0tDVFE1dHRqVC1nR0M1ZWNyc3dhWEw?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "PBOC sets USD/CNY reference rate at 6.7002 vs. 6.7017 previous - FXStreet",
@@ -1873,19 +1886,6 @@ window.__INITIAL_NEWS__ = {
       "dissection": "宏观审慎逆周期调节：直接冻结/释放境内银行美元流动性，压平单边预期斜率，短期缓冲离在岸单边波动，但不逆转贸易顺差基本面趋势。"
     },
     {
-      "title": "Tacit Token Price in Chinese Yuan (TAC/CNY): Live Chart & Market Cap - CryptoRank",
-      "source": "CryptoRank",
-      "category": "media_en",
-      "published": "2026-12-30 10:54 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5oTUJPNlBadmY4M2JHaDUyUDFyS182aHkwaWhuY2I1TVZFdTRTLU16ZDRWMzYzNmgzcVhuYnlzT1VOTVdGV2p6ajRsN0pOeE5COHAxMWln?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "The World Should Not Ignore China’s Undervalued Currency - Council on Foreign Relations",
       "source": "Council on Foreign Relations",
       "category": "media_en",
@@ -1897,6 +1897,19 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+      "source": "美联储 Federal Reserve 货币政策公告",
+      "category": "official",
+      "published": "2026-12-30 19:00 UTC",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "外生利差与强美元渠道：通过美债收益率与美元指数（DXY）施压 T1 外部维度，影响中美10Y利差与1Y掉期点贴水深度。"
     },
     {
       "title": "Federal Reserve issues FOMC statement",
@@ -1936,19 +1949,6 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T4",
       "dimension_cn": "T4 估值与市场情绪",
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
-      "title": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
-      "source": "美联储 Federal Reserve 货币政策公告",
-      "category": "official",
-      "published": "2026-11-18 19:00 UTC",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "外生利差与强美元渠道：通过美债收益率与美元指数（DXY）施压 T1 外部维度，影响中美10Y利差与1Y掉期点贴水深度。"
     },
     {
       "title": "HKMA Bulletin (Issue 03/2026)",
