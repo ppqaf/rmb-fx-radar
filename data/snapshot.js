@@ -2,8 +2,8 @@ window.__INITIAL_DASHBOARD__ = {
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2027-01-01 08:37:10 UTC",
-    "generated_cst": "2027-01-01 16:37 CST",
+    "generated_utc": "2027-01-01 11:31:10 UTC",
+    "generated_cst": "2027-01-01 19:31 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
@@ -88,7 +88,7 @@ window.__INITIAL_DASHBOARD__ = {
     "hk_dep_yoy": 14.28,
     "cfets": 106.17,
     "swap_1y": -1880.0,
-    "news_score": 0.287,
+    "news_score": 0.286,
     "avg_3m_settlement": 485.0,
     "beta_180d": 0.065
   },
@@ -130,7 +130,7 @@ window.__INITIAL_DASHBOARD__ = {
       "hk_dep_yoy": 0.928,
       "cfets": 2.057,
       "swap_1y": 0.267,
-      "news_score": 0.287
+      "news_score": 0.286
     },
     "pit_components": {
       "phi_fix": 0.966,
@@ -1403,7 +1403,7 @@ window.__INITIAL_DASHBOARD__ = {
     "usd_cny_spot": {
       "label": "在岸即期 USD/CNY",
       "value": "6.6650",
-      "cutoff": "2027-01-01 08:30 UTC",
+      "cutoff": "2027-01-01 10:30 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter 公开行情",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNY%3DX?range=6mo&interval=1d",
@@ -1433,7 +1433,7 @@ window.__INITIAL_DASHBOARD__ = {
     "usdjpy": {
       "label": "美元/日元 USD/JPY",
       "value": "162.55",
-      "cutoff": "2027-01-01 08:33 UTC",
+      "cutoff": "2027-01-01 11:29 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/JPY%3DX?range=6mo&interval=1d",
@@ -1523,15 +1523,15 @@ window.__INITIAL_DASHBOARD__ = {
   }
 };
 window.__INITIAL_NEWS__ = {
-  "updated_utc": "2027-01-01 08:37 UTC",
+  "updated_utc": "2027-01-01 11:31 UTC",
   "nlp_metrics": {
-    "article_count": 32,
-    "live_fetched_count": 32,
-    "s_bar": -0.021,
-    "ai_t": -0.073,
-    "sigma_t": 0.171,
+    "article_count": 31,
+    "live_fetched_count": 31,
+    "s_bar": -0.022,
+    "ai_t": -0.075,
+    "sigma_t": 0.173,
     "policy_diff_score": 0.15,
-    "combined_t4_news_z": 0.287
+    "combined_t4_news_z": 0.286
   },
   "feed_status": [
     {
@@ -1652,19 +1652,6 @@ window.__INITIAL_NEWS__ = {
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "连续两年升值后，人民币对美元汇率2027如何走 - ThePaper.cn",
-      "source": "ThePaper.cn",
-      "category": "media_zh",
-      "published": "2027-01-01 00:36 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1ZTndwUTJwQzhRVnFBR0d0ejdBSENESTBtMlZ1UlhfZDBwU0s3SXJnRkowaUt5cS05NTJRbEdoVHRnUHYyNUNmU2JrYlBheTlLTHdkWS0ycW5pTTc3VVFlTw?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T1",
-      "dimension_cn": "T1 外部宏观与利差",
-      "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "4家券商密集申请结售汇，持牌券商将增至11家 - 东方财富",
       "source": "东方财富",
       "category": "media_zh",
@@ -1704,6 +1691,19 @@ window.__INITIAL_NEWS__ = {
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
+      "title": "银行间外汇市场人民币汇率中间价美元报6.6998下调4点_公司新闻_财经 - 证券之星",
+      "source": "证券之星",
+      "category": "media_zh",
+      "published": "2026-12-30 01:32 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1iVmxORTVTS1oyQlY4dm9zYS1jNGI0YnpacFJQc2dETWE5WE4wczh4Z3JQV2dwY2RUVFZ3Qi1wZGtxNFlnQWxSLXlKREh4VXRwV0lDSGt1azJidXhnRUZYVw?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T1",
+      "dimension_cn": "T1 外部宏观与利差",
+      "dissection": "政策预期锚信号：中间价相对市场预测的影子偏离度是 PIT 政策张力仪核心权重（60%），直接指示央行托底或减速意图。"
+    },
+    {
       "title": "中国外汇交易中心发布关于调整CFETS人民币汇率指数、BIS货币篮子人民币汇率指数货币篮子权重的公告 - 搜狐网",
       "source": "搜狐网",
       "category": "media_zh",
@@ -1717,11 +1717,11 @@ window.__INITIAL_NEWS__ = {
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "银行间外汇市场人民币汇率中间价美元报6.6998下调4点_公司新闻_财经 - 证券之星",
-      "source": "证券之星",
+      "title": "2026年人民币对美元即期汇率升值超4.5%，中间价升值超4.6% - ThePaper.cn",
+      "source": "ThePaper.cn",
       "category": "media_zh",
-      "published": "2026-12-30 01:32 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1iVmxORTVTS1oyQlY4dm9zYS1jNGI0YnpacFJQc2dETWE5WE4wczh4Z3JQV2dwY2RUVFZ3Qi1wZGtxNFlnQWxSLXlKREh4VXRwV0lDSGt1azJidXhnRUZYVw?oc=5",
+      "published": "2026-12-31 09:12 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBOYnQyUEZqZEkydnptZmZnUVFwN2hJaWFYUjFIcy1pMWtpS25lOWlNdUxZUERBZTZXOEctREw2eE1NQ09IQXpCNTdEa2VPM3ZaU2RBRnFqcmxFcFhocE8zSg?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
@@ -1756,19 +1756,6 @@ window.__INITIAL_NEWS__ = {
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "中国人民银行发布关于人民币汇率的政策立场 - 新华网",
-      "source": "新华网",
-      "category": "media_zh",
-      "published": "2026-10-08 07:00 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNdi1kNWc5WEE3MDVVeURlN1NBTGV4Q3lkNE50OVJTTmtfTlphcnVsVWtocVdxR3F2MmxmR19rc2J3d0EwRXNkNExxZGN0NUUza3hpX2x5bHVRZnlUd0VEX21wRnVDbUpjTTQtMHFoTlNFMjFqX2hYZUlMZ3dFLS1ydndR?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "CFETS Cuts Dollar Weight in Renminbi Exchange Rate Index Basket - TradingView",
       "source": "TradingView",
       "category": "media_en",
@@ -1795,19 +1782,6 @@ window.__INITIAL_NEWS__ = {
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "China’s Position Statement on the Renminbi Exchange Rate - Geopolitechs",
-      "source": "Geopolitechs",
-      "category": "media_en",
-      "published": "2026-10-08 07:00 UTC",
-      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40R1RPRzNucnFhcTg2NUlfaTctSlZ3cDJvSjNzaU5valg1QUxWbHpTWmg5U0Y4SzhmYXhZR09pVDZvSTlTMmtmMktCZGpabnBxcFpXZDFpR0p3OVdGc3lEMlFmcWloVmFGam5zcFpyRHg?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
-    },
-    {
       "title": "Canadian Dollar - Chinese Yuan (CAD - CNY) Exchange Rate - Business Insider",
       "source": "Business Insider",
       "category": "media_en",
@@ -1819,6 +1793,19 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T1",
       "dimension_cn": "T1 外部宏观与利差",
       "dissection": "归入 T1 外部宏观与利差 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "China’s Position Statement on the Renminbi Exchange Rate - Geopolitechs",
+      "source": "Geopolitechs",
+      "category": "media_en",
+      "published": "2026-10-08 07:00 UTC",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40R1RPRzNucnFhcTg2NUlfaTctSlZ3cDJvSjNzaU5valg1QUxWbHpTWmg5U0Y4SzhmYXhZR09pVDZvSTlTMmtmMktCZGpabnBxcFpXZDFpR0p3OVdGc3lEMlFmcWloVmFGam5zcFpyRHg?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "PBOC is expected to set the USD/CNY reference rate at 6.6659 – Reuters estimate - investingLive",
@@ -1962,6 +1949,19 @@ window.__INITIAL_NEWS__ = {
       "dimension": "T2",
       "dimension_cn": "T2 跨境资金与收支",
       "dissection": "归入 T2 跨境资金与收支 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
+      "title": "Monetary Statistics for November 2026",
+      "source": "香港金管局 HKMA 官方新闻稿",
+      "category": "official",
+      "published": "2026-12-30 16:00 UTC",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261231-6/",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     }
   ]
 };

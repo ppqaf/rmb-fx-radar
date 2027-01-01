@@ -2,8 +2,8 @@
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2027-01-01 08:37:10 UTC",
-    "generated_cst": "2027-01-01 16:37 CST",
+    "generated_utc": "2027-01-01 11:31:10 UTC",
+    "generated_cst": "2027-01-01 19:31 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
@@ -88,7 +88,7 @@
     "hk_dep_yoy": 14.28,
     "cfets": 106.17,
     "swap_1y": -1880.0,
-    "news_score": 0.287,
+    "news_score": 0.286,
     "avg_3m_settlement": 485.0,
     "beta_180d": 0.065
   },
@@ -130,7 +130,7 @@
       "hk_dep_yoy": 0.928,
       "cfets": 2.057,
       "swap_1y": 0.267,
-      "news_score": 0.287
+      "news_score": 0.286
     },
     "pit_components": {
       "phi_fix": 0.966,
@@ -1403,7 +1403,7 @@
     "usd_cny_spot": {
       "label": "在岸即期 USD/CNY",
       "value": "6.6650",
-      "cutoff": "2027-01-01 08:30 UTC",
+      "cutoff": "2027-01-01 10:30 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter 公开行情",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNY%3DX?range=6mo&interval=1d",
@@ -1433,7 +1433,7 @@
     "usdjpy": {
       "label": "美元/日元 USD/JPY",
       "value": "162.55",
-      "cutoff": "2027-01-01 08:33 UTC",
+      "cutoff": "2027-01-01 11:29 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/JPY%3DX?range=6mo&interval=1d",
