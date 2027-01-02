@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-02 02:40 UTC",
+  "updated_utc": "2027-01-02 07:56 UTC",
   "nlp_metrics": {
     "article_count": 32,
     "live_fetched_count": 32,
@@ -141,6 +141,19 @@
       "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
     },
     {
+      "title": "【市场速递】12月25日人民币汇率指数 - 同花顺财经",
+      "source": "同花顺财经",
+      "category": "media_zh",
+      "published": "2026-12-28 11:34 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9uQW1mYnJvdElJR2hMWGs3ZEtJTnBaTERVNzRlLXFMRTV3OGdCY1pFNlF5b1ZzUnBMZ0hWRFlqcVRBSXk2SUdEVkRGTkY2TDAySnRyTk9zRWtnb1R1R2c?oc=5",
+      "score": 0.0,
+      "polarity": "neutral",
+      "polarity_cn": "中性/双向均衡",
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+    },
+    {
       "title": "经参思享汇·年终智见丨华福证券首席经济学家管涛：政策工具箱完备多管齐下增强外汇市场韧性 - 经济参考报",
       "source": "经济参考报",
       "category": "media_zh",
@@ -232,19 +245,6 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "券商竞逐结售汇业务资格，国际化补上“汇兑一环” - 中国基金报",
-      "source": "中国基金报",
-      "category": "media_zh",
-      "published": "2026-12-21 12:39 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4wTFhvYVZzeGFGSkl2UU9sRFFRMVhBNXVKWmJqcWQ0T3RNOXdKall2MmV3Q2JPQ25lMHFLWDhXbDh6anJoZG5JSzF3Q20ySlc3RjBqRlk0elQ3ZldaWHk2bTZiVWlnYlZhZ0ZsVHJEZlZFQWdtbzFPNlZ3?oc=5",
-      "score": 0.0,
-      "polarity": "neutral",
-      "polarity_cn": "中性/双向均衡",
-      "dimension": "T2",
-      "dimension_cn": "T2 跨境资金与收支",
-      "dissection": "内部实盘供求核心引擎：直接强化 T2 跨境资金维度；若企业结汇率高于售汇率，可显著对冲外部负利差拖累。"
-    },
-    {
       "title": "CFETS Cuts Dollar Weight in Renminbi Exchange Rate Index Basket - TradingView",
       "source": "TradingView",
       "category": "media_en",
@@ -284,17 +284,17 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "PBOC is expected to set the USD/CNY reference rate at 6.6659 – Reuters estimate - investingLive",
-      "source": "investingLive",
+      "title": "Danish Krone - Chinese Yuan (DKK - CNY) Exchange Rate - Business Insider",
+      "source": "Business Insider",
       "category": "media_en",
-      "published": "2026-12-31 00:10 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOWUxCQmRUTmtLdjhvak12a2gzbmdMQWY4MWc0WGh0azlBbXVSQ0tDQnJuN09uUUFDNmgwRERZM0xfckZRNEcxTGxkWUlKV1FsLUtRamRSbVU5TnExTmtLd2h3bzBQRExXcTJmZzdzdTRWMzcwRHFENy0yYk90RF9sNnY4WUVXTUZQUndDTWQyNGg2eVA4YlhwcHJDVS1BTUxNQjNLMFowYUtOWGU1c01FampDbDJxUXRZclE?oc=5",
+      "published": "2026-12-27 22:01 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE85MjI1VS1mc3E3SUFzRVdHY1BZSVdUdHRxQklqMWJIZHNFNGpVVzZSdU0teVE4ZkNEOUE3OWdMX0kzTzVRdUgydGh1ckl2UjVnRFVFYmVraVZOMTRuTlI4TXBaWl95aktLb0E?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
-      "dimension": "T3",
-      "dimension_cn": "T3 离岸与政策防线",
-      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+      "dimension": "T4",
+      "dimension_cn": "T4 估值与市场情绪",
+      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "Has the Chinese yuan's rise in global usage hit a wall? - Peterson Institute for International Economics",
@@ -310,17 +310,17 @@
       "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
-      "title": "Chinese Yuan - Danish Krone (CNY - DKK) Exchange Rate - Business Insider",
-      "source": "Business Insider",
+      "title": "PBOC is expected to set the USD/CNY reference rate at 6.6659 – Reuters estimate - investingLive",
+      "source": "investingLive",
       "category": "media_en",
-      "published": "2026-12-27 22:01 UTC",
-      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE42MUVVRXVFb0JLR005VE9DOGVvcE53a2lfNnRNRGNsaTNld0hhVHRySkVLdjFHSWlETnhxMkotSkhIbVJGR2hCZmRZOUpjWmo4eUV6X3N0TWMtRnNXR0tGbFdDQTc0XzJKOEE?oc=5",
+      "published": "2026-12-31 00:10 UTC",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOWUxCQmRUTmtLdjhvak12a2gzbmdMQWY4MWc0WGh0azlBbXVSQ0tDQnJuN09uUUFDNmgwRERZM0xfckZRNEcxTGxkWUlKV1FsLUtRamRSbVU5TnExTmtLd2h3bzBQRExXcTJmZzdzdTRWMzcwRHFENy0yYk90RF9sNnY4WUVXTUZQUndDTWQyNGg2eVA4YlhwcHJDVS1BTUxNQjNLMFowYUtOWGU1c01FampDbDJxUXRZclE?oc=5",
       "score": 0.0,
       "polarity": "neutral",
       "polarity_cn": "中性/双向均衡",
-      "dimension": "T4",
-      "dimension_cn": "T4 估值与市场情绪",
-      "dissection": "归入 T4 估值与市场情绪 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
+      "dimension": "T3",
+      "dimension_cn": "T3 离岸与政策防线",
+      "dissection": "归入 T3 离岸与政策防线 监测轨道：持续跟踪该事件对离在岸基差、市场预期分歧度及风险资产偏好的边际影响。"
     },
     {
       "title": "PBOC sets USD/CNY reference rate at 6.6988 vs. 6.6998 previous - FXStreet",
