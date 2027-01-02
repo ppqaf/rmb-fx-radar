@@ -2,8 +2,8 @@
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2027-01-02 10:39:01 UTC",
-    "generated_cst": "2027-01-02 18:39 CST",
+    "generated_utc": "2027-01-02 15:56:42 UTC",
+    "generated_cst": "2027-01-02 23:56 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
@@ -88,12 +88,12 @@
     "hk_dep_yoy": 14.28,
     "cfets": 106.17,
     "swap_1y": -1880.0,
-    "news_score": 0.32,
+    "news_score": 0.287,
     "avg_3m_settlement": 485.0,
     "beta_180d": 0.065
   },
   "thermometer": {
-    "rert": 57.7,
+    "rert": 57.6,
     "rert_static": 52.8,
     "pit": 85.9,
     "scissor": 48.2,
@@ -110,13 +110,13 @@
       "T1": 16.6,
       "T2": 64.8,
       "T3": 63.1,
-      "T4": 68.3
+      "T4": 68.0
     },
     "contributions": {
       "T1": -5.01,
       "T2": 6.66,
       "T3": 3.28,
-      "T4": 2.74
+      "T4": 2.7
     },
     "z_scores": {
       "dxy": -1.433,
@@ -130,7 +130,7 @@
       "hk_dep_yoy": 0.928,
       "cfets": 2.057,
       "swap_1y": 0.267,
-      "news_score": 0.32
+      "news_score": 0.287
     },
     "pit_components": {
       "phi_fix": 0.966,
@@ -148,7 +148,7 @@
     "daily_14d": [
       {
         "date": "2026-12-14",
-        "rert": 58.9,
+        "rert": 58.8,
         "pit": 86.2,
         "t1": 24.5,
         "t2": 64.8,
@@ -159,7 +159,7 @@
       },
       {
         "date": "2026-12-15",
-        "rert": 59.0,
+        "rert": 58.9,
         "pit": 86.2,
         "t1": 25.1,
         "t2": 64.8,
@@ -236,7 +236,7 @@
       },
       {
         "date": "2026-12-24",
-        "rert": 58.6,
+        "rert": 58.5,
         "pit": 86.4,
         "t1": 22.2,
         "t2": 64.8,
@@ -269,7 +269,7 @@
       },
       {
         "date": "2026-12-30",
-        "rert": 58.1,
+        "rert": 58.0,
         "pit": 85.8,
         "t1": 19.4,
         "t2": 64.8,
@@ -280,7 +280,7 @@
       },
       {
         "date": "2026-12-31",
-        "rert": 57.7,
+        "rert": 57.6,
         "pit": 85.9,
         "t1": 16.7,
         "t2": 64.8,
@@ -291,7 +291,7 @@
       },
       {
         "date": "2027-01-02",
-        "rert": 57.7,
+        "rert": 57.6,
         "pit": 85.9,
         "t1": 16.6,
         "t2": 64.8,
@@ -304,7 +304,7 @@
     "w1": {
       "label": "近1周 (5交易日)",
       "base_date": "2026-12-24",
-      "base_rert": 58.6,
+      "base_rert": 58.5,
       "delta_rert": -0.9,
       "base_pit": 86.4,
       "delta_pit": -0.5,
@@ -316,7 +316,7 @@
       "label": "近2周 (10交易日)",
       "base_date": "2026-12-17",
       "base_rert": 58.5,
-      "delta_rert": -0.8,
+      "delta_rert": -0.9,
       "base_pit": 86.2,
       "delta_pit": -0.3,
       "base_usdcny": 6.711,
@@ -327,7 +327,7 @@
       "label": "环比 (较2026-11)",
       "base_date": "2026-11",
       "base_rert": 58.0,
-      "delta_rert": -0.3,
+      "delta_rert": -0.4,
       "base_pit": 76.1,
       "delta_pit": 9.8,
       "base_usdcny": 6.65,
@@ -338,7 +338,7 @@
       "label": "同比 (较2025-12)",
       "base_date": "2025-12",
       "base_rert": 65.4,
-      "delta_rert": -7.7,
+      "delta_rert": -7.8,
       "base_pit": 28.4,
       "delta_pit": 57.5,
       "base_usdcny": 6.98,
@@ -504,7 +504,7 @@
     {
       "date": "2026-12",
       "usdcny": 6.699,
-      "rert": 57.7,
+      "rert": 57.6,
       "t1": 16.6,
       "pit": 85.9,
       "event": "当前截点：外部冰点内部偏暖高位均衡"
