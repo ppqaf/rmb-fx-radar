@@ -2,8 +2,8 @@
   "meta": {
     "app_name": "人民币汇率全景监测与决策终端",
     "repo": "ppqaf/rmb-fx-radar",
-    "generated_utc": "2027-01-01 17:01:52 UTC",
-    "generated_cst": "2027-01-02 01:01 CST",
+    "generated_utc": "2027-01-02 02:40:51 UTC",
+    "generated_cst": "2027-01-02 10:40 CST",
     "live_sources_ok": 9,
     "live_sources_total": 10
   },
@@ -19,8 +19,8 @@
     "dxy": 107.45,
     "dxy_chg_pct": 0.418,
     "usdjpy": 162.55,
-    "usdjpy_chg_pct": 0.076,
-    "eurusd": 1.0552,
+    "usdjpy_chg_pct": -0.114,
+    "eurusd": 1.0544,
     "cn10y": 1.5641,
     "us10y": 5.21,
     "cn2y": 1.1021,
@@ -47,7 +47,7 @@
     "fxi_chg_pct": 1.049,
     "hsi": 22773.48,
     "hsi_chg_pct": 0.219,
-    "ssec": 3610.972,
+    "ssec": 3610.9717,
     "ssec_chg_pct": 0.765,
     "beta_180d": 0.065
   },
@@ -88,7 +88,7 @@
     "hk_dep_yoy": 14.28,
     "cfets": 106.17,
     "swap_1y": -1880.0,
-    "news_score": 0.32,
+    "news_score": 0.287,
     "avg_3m_settlement": 485.0,
     "beta_180d": 0.065
   },
@@ -110,13 +110,13 @@
       "T1": 16.6,
       "T2": 64.8,
       "T3": 62.5,
-      "T4": 68.3
+      "T4": 68.0
     },
     "contributions": {
       "T1": -5.01,
       "T2": 6.66,
       "T3": 3.12,
-      "T4": 2.74
+      "T4": 2.7
     },
     "z_scores": {
       "dxy": -1.433,
@@ -130,7 +130,7 @@
       "hk_dep_yoy": 0.928,
       "cfets": 2.057,
       "swap_1y": 0.267,
-      "news_score": 0.32
+      "news_score": 0.287
     },
     "pit_components": {
       "phi_fix": 1.0,
@@ -181,7 +181,7 @@
       },
       {
         "date": "2026-12-17",
-        "rert": 58.4,
+        "rert": 58.3,
         "pit": 88.3,
         "t1": 22.2,
         "t2": 64.8,
@@ -214,7 +214,7 @@
       },
       {
         "date": "2026-12-22",
-        "rert": 58.4,
+        "rert": 58.3,
         "pit": 88.2,
         "t1": 22.2,
         "t2": 64.8,
@@ -236,7 +236,7 @@
       },
       {
         "date": "2026-12-24",
-        "rert": 58.4,
+        "rert": 58.3,
         "pit": 88.5,
         "t1": 22.2,
         "t2": 64.8,
@@ -290,7 +290,7 @@
         "spread10y": -3.65
       },
       {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "rert": 57.5,
         "pit": 87.9,
         "t1": 16.6,
@@ -304,8 +304,8 @@
     "w1": {
       "label": "近1周 (5交易日)",
       "base_date": "2026-12-24",
-      "base_rert": 58.4,
-      "delta_rert": -0.9,
+      "base_rert": 58.3,
+      "delta_rert": -0.8,
       "base_pit": 88.5,
       "delta_pit": -0.6,
       "base_usdcny": 6.7052,
@@ -315,8 +315,8 @@
     "w2": {
       "label": "近2周 (10交易日)",
       "base_date": "2026-12-17",
-      "base_rert": 58.4,
-      "delta_rert": -0.9,
+      "base_rert": 58.3,
+      "delta_rert": -0.8,
       "base_pit": 88.3,
       "delta_pit": -0.4,
       "base_usdcny": 6.711,
@@ -835,7 +835,7 @@
         "value": 6.7052
       },
       {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "value": 6.6543
       }
     ],
@@ -1403,7 +1403,7 @@
     "usd_cny_spot": {
       "label": "在岸即期 USD/CNY",
       "value": "6.6543",
-      "cutoff": "2027-01-01 17:00 UTC",
+      "cutoff": "2027-01-02 02:28 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter 公开行情",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/CNY%3DX?range=6mo&interval=1d",
@@ -1433,7 +1433,7 @@
     "usdjpy": {
       "label": "美元/日元 USD/JPY",
       "value": "162.55",
-      "cutoff": "2027-01-01 16:59 UTC",
+      "cutoff": "2027-01-01 21:59 UTC",
       "mode": "实时直连 + Actions 自动",
       "agency": "Yahoo Finance / ECB Frankfurter",
       "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/JPY%3DX?range=6mo&interval=1d",
